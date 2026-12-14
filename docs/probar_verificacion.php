@@ -290,7 +290,7 @@ chk('/qr devuelve una imagen PNG valida (cabecera \\x89PNG)', $r['http'] === 200
 chk('/qr de un codigo incorrecto -> 404 sin contenido', web('/verificar/' . $RUC . '-01-F001-150-AAAAAAAAAAAA/qr')['http'] === 404);
 chk('robots.txt pide no indexar /verificar', strpos(web('/robots.txt')['cuerpo'], 'Disallow: /verificar') !== false);
 chk('el menu y el pie de la portada enlazan a "Verificar documento"', strpos(web('/')['cuerpo'], 'Verificar documento') !== false && strpos(web('/')['cuerpo'], 'Verificar un documento') !== false);
-chk('la pagina de verificacion tiene el mismo menu de la portada', strpos(web('/verificar')['cuerpo'], 'Verificar documento') !== false && strpos(web('/verificar')['cuerpo'], '#caracteristicas') !== false);
+chk('la pagina de verificacion tiene el mismo menu de la portada', strpos(web('/verificar')['cuerpo'], 'Verificar documento') !== false && strpos(web('/verificar')['cuerpo'], '/web/caracteristicas') !== false);
 chk('una ruta de verificacion invalida -> 404 (no la portada)', web('/verificar/x')['http'] === 404);
 
 echo "\n== 6) API publica (sin llave)\n";

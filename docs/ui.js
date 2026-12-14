@@ -10,3 +10,12 @@ window.addEventListener('load', function () {
     tagsSorter: 'alpha'
   });
 });
+
+// "Volver al sitio": si el sitio publico esta en otro dominio (ver deploy/), se usa la pagina de la que se vino.
+(function () {
+  var a = document.getElementById('volver');
+  var r = document.referrer;
+  if (!a || !r) { return; }
+  var u = new URL(r);
+  if (u.pathname.indexOf('/documentacion') !== -1) { a.href = r; } else if (u.origin !== window.location.origin) { a.href = u.origin + '/documentacion'; }
+})();

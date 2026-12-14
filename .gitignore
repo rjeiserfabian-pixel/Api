@@ -1,5 +1,6 @@
 # Secretos y certificados
 .env
+.env.servidor
 *.pem
 *.pfx
 *.p12

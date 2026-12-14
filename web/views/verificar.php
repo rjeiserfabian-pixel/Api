@@ -3,34 +3,20 @@
  * Pagina publica de verificacion de documentos.
  * Variables: $marca $base $appUrl $docsUrl $portalUrl $slug (o null) $buscado $resultado (array publico o null) $limitado $mensaje $form
  */
-$docsUrl = $appUrl . '/docs/';
-$portalUrl = $appUrl . '/portal/';
-$ancla = $base . '/';
+$activo = '';
 $titulo = 'Verificar un documento · ' . $marca;
+$descripcion = 'Compruebe que un comprobante electrónico fue emitido por ' . $marca . ' y consulte el estado que informó SUNAT.';
+$sinIndexar = true;
 $simbolo = array('PEN' => 'S/', 'USD' => 'US$', 'EUR' => '€');
 $tiposForm = array('01' => 'Factura', '03' => 'Boleta de venta', '07' => 'Nota de crédito', '08' => 'Nota de débito', '20' => 'Comprobante de retención');
-?><!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= h($titulo) ?></title>
-<meta name="description" content="Compruebe que un comprobante electrónico fue emitido por <?= h($marca) ?> y consulte el estado que informó SUNAT.">
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#07142b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="<?= h($base . '/assets/sitio.css?v=' . @filemtime(dirname(__DIR__) . '/assets/sitio.css')) ?>">
-</head>
-<body>
-<?php include __DIR__ . '/_cabecera.php'; ?>
-
-<main id="contenido">
-<section class="seccion verif">
-  <div class="contenedor angosto">
-    <p class="sobretitulo">Verificación de documentos</p>
-    <h1 class="verif-titulo">Verifique un comprobante electrónico</h1>
-    <p class="lead">Compruebe que un documento fue emitido a través de <?= h($marca) ?> y vea el estado que informó SUNAT.</p>
-
+include __DIR__ . '/_cabecera.php';
+$sobre = 'Verificación de documentos';
+$encabezado = 'Verifique un comprobante electrónico';
+$bajada = 'Compruebe que un documento fue emitido a través de ' . $marca . ' y vea el estado que informó SUNAT.';
+include __DIR__ . '/_titulo.php';
+?>
+<section class="bloque">
+<div class="contenedor verificacion">
     <?php if ($limitado): ?>
       <div class="resultado resultado-espera" role="alert"><strong>Demasiadas consultas.</strong> Intente de nuevo en unos minutos.</div>
     <?php elseif ($buscado && $resultado === null): ?>
@@ -67,11 +53,11 @@ $tiposForm = array('01' => 'Factura', '03' => 'Boleta de venta', '07' => 'Nota d
         <?php endif; ?>
       </div>
       <p class="verif-nota">Esta consulta informa lo que SUNAT respondió cuando el emisor envió el documento. La validez tributaria la confirma SUNAT: también puede comprobarla en el servicio de <a href="https://www.sunat.gob.pe" rel="noopener noreferrer">consulta de validez de comprobantes de pago de SUNAT</a>. No se muestran datos del comprador.</p>
-      <p><a class="boton boton-contorno-oscuro" href="<?= h($base . '/verificar') ?>">Verificar otro documento</a></p>
+      <p><a class="boton boton-contorno" href="<?= h($base . '/verificar') ?>">Verificar otro documento</a></p>
     <?php endif; ?>
 
     <?php if (!$buscado || $resultado === null): ?>
-    <div class="formulario-caja verif-form">
+    <div class="tarjeta formulario-caja verif-form">
       <h2>Consulta con los datos del documento</h2>
       <p class="ayuda-form">Escriba <strong>todos</strong> los datos tal como aparecen en el comprobante. Si tiene el código QR o el enlace de verificación impreso, escanéelo: es más rápido.</p>
       <?php if ($mensaje): ?><div class="aviso aviso-error" role="alert"><?= h($mensaje) ?></div><?php endif; ?>
@@ -93,10 +79,6 @@ $tiposForm = array('01' => 'Factura', '03' => 'Boleta de venta', '07' => 'Nota d
       </form>
     </div>
     <?php endif; ?>
-  </div>
+</div>
 </section>
-</main>
-
 <?php include __DIR__ . '/_pie.php'; ?>
-</body>
-</html>

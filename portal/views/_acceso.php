@@ -83,7 +83,7 @@ $accesoSunat = $accesoBuscar('sunat', array('svg', 'png', 'webp'));
       </form>
       <?php if (!empty($accesoSoporte)): // solo los clientes: el operador es el duenio del sistema ?>
       <p class="nx-problemas"><span>¿Problemas para acceder?</span></p>
-      <a class="nx-soporte" href="<?= h($accesoRaiz . '/web/#contacto') ?>">
+      <a class="nx-soporte" href="<?= h($accesoRaiz . '/web/contacto') ?>">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h3a3 3 0 0 1-1 .8V21h-5v2h7v-3.400a3 3 0 0 0 1-2.600v-6a9 9 0 0 0-9-9z"/></svg>
         Contacta con soporte
       </a>

@@ -298,12 +298,13 @@ Todo se configura desde el panel del operador (`/operador/`); no hace falta toca
 
 Dirección: `/web/` (en producción apunte la raíz de su dominio a la carpeta `web/`, o publíquela en el dominio principal; la API, el portal y la documentación pueden seguir en su propio subdominio: use `SITIO_URL_APP` en `.env`).
 
-- **Qué muestra**: propuesta de valor, ejemplo real de petición/respuesta, características, cómo funciona, documentos soportados, sección para desarrolladores (webhooks), seguridad, **planes**, preguntas frecuentes y un **formulario de contacto**. Se ve bien en celular y respeta el modo oscuro del dispositivo.
+- **Qué muestra**: propuesta de valor, ejemplo real de petición/respuesta, características, cómo funciona, documentos soportados, sección para desarrolladores (webhooks), seguridad, **planes**, preguntas frecuentes y un **formulario de contacto**. Se ve bien en celular.
 - **Los planes salen de la base de datos**: en el panel del operador, *Planes*, cada plan tiene un **precio mensual**, **descuento anual** y **días de prueba gratis** (sección 12); la página muestra "S/ 99.00 al mes, o S/ 986.04 al año · ahorra …" y la insignia de prueba. Sin precio mensual usa el "texto de precio" o "Consultar" y la casilla **En el sitio** (los que no se marquen, o estén inactivos, no aparecen). El plan llamado "Pro" se resalta como "Más elegido". Cambiar un plan en el panel cambia la página al instante.
 - **Contactos**: lo que se envía por el formulario llega al panel del operador, *Contactos del sitio* (con un contador de pendientes en el menú y en el resumen). Responda al correo indicado y márquelo como atendido. **No se envían correos automáticos**: revise la bandeja de vez en cuando.
 - **Protección del formulario**: casilla trampa y tiempo mínimo para detectar robots, límite de 5 solicitudes por hora por IP (300 al día en total), validación de todos los campos, textos recortados y escapados, y verificación de origen. Los robots reciben un "gracias" falso pero no se guarda nada.
-- **Marca**: `SITIO_NOMBRE` en `.env` cambia el nombre que se muestra (por defecto "API SUNAT"). Pie de página incluye el aviso de que no está afiliado a SUNAT.
-- **Antes de publicar**: agregue sus páginas legales (política de privacidad y términos de uso) y enlácelas en el pie; el formulario recoge datos personales y debe informarse su tratamiento. El logo es provisional (un símbolo simple): cámbielo por el suyo en `web/views/inicio.php`.
+- **Páginas**: cada opción del menú es su propia dirección (`/web/`, `/web/caracteristicas`, `/web/como-funciona`, `/web/documentacion`, `/web/planes`, `/web/preguntas`, `/web/contacto`); las vistas están en `web/views/`.
+- **Marca**: `SITIO_NOMBRE` en `.env` cambia el nombre que se muestra (por defecto "NexoFact"). Pie de página incluye el aviso de que no está afiliado a SUNAT.
+- **Antes de publicar**: agregue sus páginas legales (política de privacidad y términos de uso) y enlácelas en el pie; el formulario recoge datos personales y debe informarse su tratamiento. El logo está en `web/assets/logo.svg` y la ilustración de la portada en `web/assets/hero.svg`: reemplace esos archivos si quiere los suyos.
 - Prueba automática: `php docs/probar_sitio.php`.
 ## 14. Verificación pública de documentos
 

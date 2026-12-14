@@ -1,6 +1,6 @@
 <?php
 /**
- * Sitio publico (pagina promocional) del servicio de facturacion electronica.
+ * Sitio publico (promocional) del servicio de facturacion electronica. Cada opcion del menu es su propia pagina.
  * - Los planes que se muestran salen de la base de datos (los que el operador marca como "publicos").
  * - El formulario de contacto guarda la solicitud en la tabla "contactos" (el operador la ve en su panel).
  * - Sin scripts ni estilos en linea: la politica de seguridad solo permite los archivos de /assets/.
@@ -48,7 +48,7 @@ if ($appUrl === null || $appUrl === false || $appUrl === '') {
 $appUrl = rtrim($appUrl, '/');
 $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
 $apiUrl = api_env('API_BASE_URL') ? rtrim(api_env('API_BASE_URL'), '/') . '/v1' : ($https ? 'https' : 'http') . '://' . preg_replace('/[^A-Za-z0-9.:\-\[\]]/', '', $host) . $appUrl . '/v1';
-$marca = api_env('SITIO_NOMBRE') ? mb_substr((string) api_env('SITIO_NOMBRE'), 0, 40, 'UTF-8') : 'API SUNAT';
+$marca = api_env('SITIO_NOMBRE') ? mb_substr((string) api_env('SITIO_NOMBRE'), 0, 40, 'UTF-8') : 'NexoFact';
 $path = parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH);
 $ruta = '/' . trim((string) substr($path, strlen($base)), '/');
 $metodo = $_SERVER['REQUEST_METHOD'];
@@ -115,6 +115,10 @@ function responderJson($status, $datos)
     exit;
 }
 
+$paginas = array('/' => 'inicio', '/caracteristicas' => 'caracteristicas', '/como-funciona' => 'como_funciona', '/documentacion' => 'documentacion',
+    '/planes' => 'planes', '/preguntas' => 'preguntas', '/contacto' => 'contacto');
+$pagina = 'contacto'; // si el envio del formulario tiene errores, se vuelve a mostrar esa pagina
+
 if ($ruta === '/contacto' && $metodo === 'POST') {
     // misma procedencia (si el navegador indica el origen)
     foreach (array('HTTP_ORIGIN', 'HTTP_REFERER') as $c) {
@@ -143,7 +147,7 @@ if ($ruta === '/contacto' && $metodo === 'POST') {
         if ($quiereJson) {
             responderJson(200, array('ok' => true));
         }
-        header('Location: ' . $base . '/?contacto=ok#contacto');
+        header('Location: ' . $base . '/contacto?contacto=ok');
         exit;
     }
     if (mb_strlen($valores['nombre'], 'UTF-8') < 2) {
@@ -178,7 +182,7 @@ if ($ruta === '/contacto' && $metodo === 'POST') {
         if ($quiereJson) {
             responderJson(200, array('ok' => true));
         }
-        header('Location: ' . $base . '/?contacto=ok#contacto');
+        header('Location: ' . $base . '/contacto?contacto=ok');
         exit;
     }
     if ($quiereJson) {
@@ -266,18 +270,22 @@ if ($ruta === '/contacto' && $metodo === 'POST') {
     header('Content-Type: text/plain; charset=utf-8');
     echo "User-agent: *\nAllow: /\nDisallow: /verificar\n";
     exit;
-} elseif ($ruta === '/' && ($metodo === 'GET' || $metodo === 'HEAD')) {
-    if (isset($_GET['contacto']) && $_GET['contacto'] === 'ok') {
+} elseif (isset($paginas[$ruta]) && ($metodo === 'GET' || $metodo === 'HEAD')) {
+    // enlaces antiguos de la portada de una sola pagina (/?plan=Pro, /?contacto=ok)
+    if ($ruta === '/' && (isset($_GET['plan']) || isset($_GET['contacto']))) {
+        header('Location: ' . $base . '/contacto?' . http_build_query(array_intersect_key($_GET, array('plan' => 1, 'contacto' => 1))), true, 302);
+        exit;
+    }
+    $pagina = $paginas[$ruta];
+    if ($pagina === 'contacto' && isset($_GET['contacto']) && $_GET['contacto'] === 'ok') {
         $estadoContacto = 'ok';
     }
 } else {
     http_response_code(404);
-    header('Content-Type: text/html; charset=utf-8');
-    echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>No encontrado</title><body><p>Página no encontrada. <a href="' . h($base . '/') . '">Ir al inicio</a></p>';
-    exit;
+    $pagina = 'no_encontrada';
 }
 
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-cache');
-$tokenForm = tokenForm();
-include __DIR__ . '/views/inicio.php';
+$tokenForm = $pagina === 'contacto' ? tokenForm() : '';
+include __DIR__ . '/views/' . $pagina . '.php';

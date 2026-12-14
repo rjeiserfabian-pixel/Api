@@ -1,31 +1,40 @@
-<?php /** Pie comun. Variables: $marca, $base, $docsUrl, $portalUrl, $ancla */ ?>
-<footer class="pie">
-  <div class="contenedor pie-grid">
+<?php /** Cierre comun de las paginas. Variables de _cabecera.php */ ?>
+</main>
+
+<footer class="pie-grande">
+  <div class="contenedor pie-columnas">
     <div>
-      <a class="logo logo-claro" href="<?= h($base . '/') ?>"><span class="logo-marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="logo-texto"><?= h($marca) ?></span></a>
-      <p class="pie-texto">API de facturación electrónica para SUNAT (Perú).</p>
+      <a class="pie-marca" href="<?= $url('/') ?>"><img src="<?= $recurso('logo.svg') ?>" alt="" width="46" height="39"> <?= h($marca) ?></a>
+      <p>API de facturación electrónica para SUNAT (Perú).</p>
+      <a class="boton boton-primario" href="<?= $url('/contacto') ?>">Solicitar acceso <?= ico('arrow') ?></a>
     </div>
-    <div>
-      <h4>Producto</h4>
-      <a href="<?= h($ancla) ?>#caracteristicas">Características</a>
-      <a href="<?= h($ancla) ?>#documentos">Documentos</a>
-      <a href="<?= h($ancla) ?>#planes">Planes</a>
-      <a href="<?= h($ancla) ?>#faq">Preguntas frecuentes</a>
-      <a href="<?= h($base . '/verificar') ?>">Verificar un documento</a>
-    </div>
-    <div>
-      <h4>Desarrolladores</h4>
-      <a href="<?= h($docsUrl) ?>">Documentación de la API</a>
-      <a href="<?= h($ancla) ?>#desarrolladores">Webhooks</a>
-      <a href="<?= h($ancla) ?>#seguridad">Seguridad</a>
-    </div>
-    <div>
-      <h4>Clientes</h4>
+    <nav aria-label="Producto">
+      <h2>Producto</h2>
+      <a href="<?= $url('/caracteristicas') ?>">Características</a>
+      <a href="<?= $url('/como-funciona') ?>">Cómo funciona</a>
+      <a href="<?= $url('/planes') ?>">Planes</a>
+      <a href="<?= $url('/preguntas') ?>">Preguntas frecuentes</a>
+    </nav>
+    <nav aria-label="Desarrolladores">
+      <h2>Desarrolladores</h2>
+      <a href="<?= $url('/documentacion') ?>">Documentación</a>
+      <a href="<?= h($docsUrl) ?>">Referencia de la API</a>
+      <a href="<?= h($docsUrl . 'openapi.json') ?>">OpenAPI (JSON)</a>
+      <a href="<?= $url('/caracteristicas#seguridad') ?>">Seguridad</a>
+    </nav>
+    <nav aria-label="Clientes">
+      <h2>Clientes</h2>
       <a href="<?= h($portalUrl) ?>">Ingresar al portal</a>
-      <a href="<?= h($ancla) ?>#contacto">Solicitar acceso</a>
-    </div>
+      <a href="<?= $url('/verificar') ?>">Verificar un documento</a>
+      <a href="<?= $url('/contacto') ?>">Contacto</a>
+    </nav>
   </div>
-  <div class="contenedor pie-base">
+  <div class="contenedor pie-legal">
     <p>© <?= (int) date('Y') ?> <?= h($marca) ?>. Servicio independiente: no está afiliado ni respaldado por la SUNAT. “SUNAT” es una denominación de su titular y se menciona solo para indicar compatibilidad.</p>
+    <a href="#contenido">Volver arriba ↑</a>
   </div>
 </footer>
+
+<script src="<?= $recurso('sitio.js') ?>" defer></script>
+</body>
+</html>

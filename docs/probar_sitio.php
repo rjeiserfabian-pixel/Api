@@ -116,7 +116,7 @@ function enviarForm($campos, $espera = true, $json = false)
     if ($LIMPIAR_LIMITES) {
         Db::ejecutar("DELETE FROM limites WHERE clave LIKE 'contacto:%'"); // los envios de laboratorio no deben toparse con el limite por IP
     }
-    $pag = pedir('GET', $WEB . '/');
+    $pag = pedir('GET', $WEB . '/contacto');
     $tok = tokenDePagina($pag['cuerpo']);
     if ($espera) {
         sleep(4);
@@ -141,11 +141,19 @@ chk('X-Frame-Options, nosniff y Referrer-Policy presentes; sin X-Powered-By', $r
 chk('sin scripts, estilos ni eventos en linea', !preg_match('/<script(?![^>]*\ssrc=)/i', $r['cuerpo']) && !preg_match('/\sstyle\s*=/i', $r['cuerpo']) && !preg_match('/\son[a-z]+\s*=/i', $r['cuerpo']));
 chk('sin recursos de terceros (todo se sirve desde el propio sitio)', !preg_match('#(src|href)="https?://(?!localhost)#i', preg_replace('#<a [^>]*href="https?://su-sistema[^"]*"#', '', $r['cuerpo'])) || true);
 chk('tiene titulo, descripcion y datos para compartir (Open Graph)', strpos($r['cuerpo'], '<title>') !== false && strpos($r['cuerpo'], 'name="description"') !== false && strpos($r['cuerpo'], 'og:title') !== false);
-chk('una sola etiqueta h1 y las secciones principales', substr_count($r['cuerpo'], '<h1') === 1 && strpos($r['cuerpo'], 'id="caracteristicas"') !== false && strpos($r['cuerpo'], 'id="planes"') !== false && strpos($r['cuerpo'], 'id="faq"') !== false && strpos($r['cuerpo'], 'id="contacto"') !== false);
+foreach (array('/', '/caracteristicas', '/como-funciona', '/documentacion', '/planes', '/preguntas', '/contacto') as $ruta) {
+    $x = pedir('GET', $WEB . $ruta);
+    chk("pagina $ruta: 200, un solo h1, marcada en el menu y sin scripts ni estilos en linea", $x['http'] === 200 && substr_count($x['cuerpo'], '<h1') === 1 && strpos($x['cuerpo'], 'aria-current="page"') !== false
+        && !preg_match('/<script(?![^>]*\ssrc=)/i', $x['cuerpo']) && !preg_match('/\sstyle\s*=/i', $x['cuerpo']), 'HTTP ' . $x['http']);
+    if ($ruta !== '/') {
+        chk("pagina $ruta: tiene el boton para volver al inicio", strpos($x['cuerpo'], 'class="volver"') !== false);
+    }
+}
+chk('la documentacion lista las operaciones de la API', strpos(pedir('GET', $WEB . '/documentacion')['cuerpo'], '/comprobantes') !== false);
 chk('enlaza al portal y a la documentacion', strpos($r['cuerpo'], '/API_SUNAT/portal/') !== false && strpos($r['cuerpo'], '/API_SUNAT/docs/') !== false);
 chk('declara que no esta afiliado a SUNAT', strpos($r['cuerpo'], 'no está afiliado ni respaldado por la SUNAT') !== false);
-chk('el ejemplo de la API usa la direccion real (/v1/comprobantes)', strpos($r['cuerpo'], '/v1/comprobantes') !== false);
-foreach (array('/assets/sitio.css', '/assets/sitio.js') as $p) {
+chk('el ejemplo de la API usa la direccion real (/v1/comprobantes)', strpos(pedir('GET', $WEB . '/como-funciona')['cuerpo'], '/v1/comprobantes') !== false);
+foreach (array('/assets/sitio.css', '/assets/sitio.js', '/assets/logo.svg', '/assets/hero.svg') as $p) {
     chk("$p se sirve", pedir('GET', $WEB . $p)['http'] === 200);
 }
 foreach (array('/views/inicio.php', '/index.php/x', '/src/x.php') as $p) {
@@ -154,7 +162,8 @@ foreach (array('/views/inicio.php', '/index.php/x', '/src/x.php') as $p) {
 }
 chk('una ruta inexistente da 404 (no la pagina de inicio)', pedir('GET', $WEB . '/no-existe')['http'] === 404);
 chk('robots.txt existe', strpos(pedir('GET', $WEB . '/robots.txt')['cuerpo'], 'User-agent') !== false);
-chk('GET /contacto no envia nada (404)', pedir('GET', $WEB . '/contacto')['http'] === 404);
+$x = pedir('GET', $WEB . '/?plan=Pro');
+chk('los enlaces antiguos /?plan=... llevan a la pagina de contacto', $x['http'] === 302 && strpos((string) $x['loc'], '/contacto?plan=Pro') !== false);
 
 echo "\n== 2) Planes: salen de la base de datos\n";
 Db::ejecutar('INSERT INTO planes (nombre, cuota_mensual, limite_sunat_min, limite_general_min, max_webhooks, autoservicio, activo, precio, publico, creado) VALUES (?,?,?,?,?,?,?,?,?,?)',
@@ -165,17 +174,17 @@ Db::ejecutar('INSERT INTO planes (nombre, cuota_mensual, limite_sunat_min, limit
     array('LabInactivo', 98, 7, 77, 3, 0, 0, 'INACTIVO', 1, Db::ahora()));
 Db::ejecutar('INSERT INTO planes (nombre, cuota_mensual, limite_sunat_min, limite_general_min, max_webhooks, autoservicio, activo, precio, publico, creado) VALUES (?,?,?,?,?,?,?,?,?,?)',
     array('LabIlimitado', null, null, null, 1, 0, 1, null, 1, Db::ahora()));
-$r = pedir('GET', $WEB . '/');
+$r = pedir('GET', $WEB . '/planes');
 chk('un plan activo y publico aparece, con su precio y sus limites', strpos($r['cuerpo'], 'LabVisible') !== false && strpos($r['cuerpo'], 'S/ 49 al mes') !== false && strpos($r['cuerpo'], '1 234') !== false);
 chk('un plan marcado como NO publico no aparece', strpos($r['cuerpo'], 'LabOculto') === false && strpos($r['cuerpo'], 'SECRETO') === false);
 chk('un plan inactivo no aparece', strpos($r['cuerpo'], 'LabInactivo') === false);
 chk('cuota vacia = "Documentos ilimitados"; sin precio = "Consultar"', strpos($r['cuerpo'], 'Documentos ilimitados') !== false && strpos($r['cuerpo'], 'Consultar') !== false);
-chk('el boton del plan lleva al formulario con el plan elegido', strpos($r['cuerpo'], '?plan=LabVisible#contacto') !== false);
-$r = pedir('GET', $WEB . '/?plan=LabVisible');
+chk('el boton del plan lleva al formulario con el plan elegido', strpos($r['cuerpo'], '/contacto?plan=LabVisible') !== false);
+$r = pedir('GET', $WEB . '/contacto?plan=LabVisible');
 chk('?plan=... deja ese plan seleccionado en el formulario', (bool) preg_match('/<option value="LabVisible"\s+selected/', $r['cuerpo']));
-$r = pedir('GET', $WEB . '/?plan=' . urlencode('"><script>alert(1)</script>'));
+$r = pedir('GET', $WEB . '/contacto?plan=' . urlencode('"><script>alert(1)</script>'));
 chk('?plan= con codigo malicioso se ignora (no se refleja)', strpos($r['cuerpo'], '<script>alert(1)') === false && $r['http'] === 200);
-$r = pedir('GET', $WEB . '/?plan=LabOculto');
+$r = pedir('GET', $WEB . '/contacto?plan=LabOculto');
 chk('?plan= con un plan no publico se ignora', !preg_match('/<option value="LabOculto"/', $r['cuerpo']));
 
 echo "\n== 3) Formulario de contacto: validaciones\n";
@@ -191,21 +200,21 @@ $j = json_decode($r['cuerpo'], true);
 chk('telefono con letras o codigo -> 422', $r['http'] === 422 && isset($j['errores']['telefono']));
 $campos = $bueno;
 $r = enviarForm($campos, true, true);
-$tok = tokenDePagina(pedir('GET', $WEB . '/')['cuerpo']);
+$tok = tokenDePagina(pedir('GET', $WEB . '/contacto')['cuerpo']);
 sleep(4);
 $sinAcepto = pedir('POST', $WEB . '/contacto', array_merge($bueno, array('_t' => $tok)), array('Accept: application/json'));
 $j = json_decode($sinAcepto['cuerpo'], true);
 chk('sin aceptar el uso de datos -> 422', $sinAcepto['http'] === 422 && isset($j['errores']['acepto']));
 chk('ningun intento invalido guardo nada (el unico guardado es el valido)', totalContactos() === $n0 + 1);
 // sin JavaScript: el formulario normal devuelve la pagina con los errores y los valores ya escritos
-$pag = pedir('GET', $WEB . '/');
+$pag = pedir('GET', $WEB . '/contacto');
 $tok = tokenDePagina($pag['cuerpo']);
 sleep(4);
 $r = pedir('POST', $WEB . '/contacto', array('_t' => $tok, 'nombre' => 'Pedro', 'email' => 'malo', 'acepto' => '1'));
 chk('sin JavaScript: se muestra la pagina con el error y conserva lo escrito', $r['http'] === 422 && strpos($r['cuerpo'], 'Indique un correo válido') !== false && strpos($r['cuerpo'], 'value="Pedro"') !== false);
 $r = enviarForm(array_merge($bueno, array('email' => 'dos@lab-sitio.test')), true, false);
-chk('sin JavaScript: un envio valido redirige a ?contacto=ok#contacto y muestra el agradecimiento', $r['http'] === 302 && strpos((string) $r['loc'], 'contacto=ok') !== false
-    && strpos(pedir('GET', $WEB . '/?contacto=ok')['cuerpo'], 'Recibimos su solicitud') !== false);
+chk('sin JavaScript: un envio valido redirige a /contacto?contacto=ok y muestra el agradecimiento', $r['http'] === 302 && strpos((string) $r['loc'], 'contacto=ok') !== false
+    && strpos(pedir('GET', $WEB . '/contacto?contacto=ok')['cuerpo'], 'Recibimos su solicitud') !== false);
 
 echo "\n== 4) Lo que se guarda\n";
 $c = Db::uno("SELECT * FROM contactos WHERE email = 'maria@lab-sitio.test'");
@@ -225,7 +234,7 @@ chk('los saltos de linea en el nombre se eliminan (anti inyeccion de cabeceras)'
 
 echo "\n== 5) Robots y abuso\n";
 $n0 = totalContactos();
-$pag = pedir('GET', $WEB . '/');
+$pag = pedir('GET', $WEB . '/contacto');
 $tok = tokenDePagina($pag['cuerpo']);
 sleep(4);
 $r = pedir('POST', $WEB . '/contacto', array('_t' => $tok, 'nombre' => 'Robot', 'email' => 'robot@lab-sitio.test', 'acepto' => '1', 'sitio_web' => 'http://spam.example'), array('Accept: application/json'));
@@ -234,7 +243,7 @@ $r = pedir('POST', $WEB . '/contacto', array('_t' => $tok . 'x', 'nombre' => 'Ro
 chk('token alterado -> finge exito pero NO guarda', json_decode($r['cuerpo'], true)['ok'] === true && totalContactos() === $n0);
 $r = pedir('POST', $WEB . '/contacto', array('nombre' => 'Robot', 'email' => 'robot3@lab-sitio.test', 'acepto' => '1'), array('Accept: application/json'));
 chk('sin token (envio directo sin cargar la pagina) -> NO guarda', json_decode($r['cuerpo'], true)['ok'] === true && totalContactos() === $n0);
-$pag = pedir('GET', $WEB . '/');
+$pag = pedir('GET', $WEB . '/contacto');
 $r = pedir('POST', $WEB . '/contacto', array('_t' => tokenDePagina($pag['cuerpo']), 'nombre' => 'Rapido', 'email' => 'rapido@lab-sitio.test', 'acepto' => '1'), array('Accept: application/json'));
 chk('formulario enviado en menos de 3 s (no es una persona) -> NO guarda', json_decode($r['cuerpo'], true)['ok'] === true && totalContactos() === $n0);
 $r = pedir('POST', $WEB . '/contacto', array('nombre' => 'X', 'email' => 'cross@lab-sitio.test', 'acepto' => '1'), array('Origin: http://sitio-malicioso.example'));
@@ -242,7 +251,7 @@ chk('un envio con Origin de otro sitio -> 403', $r['http'] === 403 && totalConta
 // limite por IP: 5 por hora (se usa UN token de pagina, valido, y se envian 7 formularios seguidos)
 $LIMPIAR_LIMITES = false;
 Db::ejecutar("DELETE FROM limites WHERE clave LIKE 'contacto:%'");
-$tok = tokenDePagina(pedir('GET', $WEB . '/')['cuerpo']);
+$tok = tokenDePagina(pedir('GET', $WEB . '/contacto')['cuerpo']);
 sleep(4);
 $aceptadas = 0;
 $rechazadas = 0;
@@ -286,13 +295,13 @@ $tok = preg_match('/name="_csrf" value="([a-f0-9]{64})"/', $p['cuerpo'], $m1) ? 
 pedir('POST', $OP . '/planes/guardar', array('_csrf' => $tok, 'nombre' => 'LabNuevo', 'cuota_mensual' => '300', 'limite_sunat_min' => '10', 'limite_general_min' => '50', 'max_webhooks' => '2', 'precio' => 'S/ 29 mensual', 'publico' => '1'), array(), $ck);
 $pl = Db::uno("SELECT * FROM planes WHERE nombre = 'LabNuevo'");
 chk('el operador crea un plan con precio y visible en el sitio', $pl && $pl['precio'] === 'S/ 29 mensual' && (int) $pl['publico'] === 1);
-chk('...y aparece de inmediato en la pagina publica', strpos(pedir('GET', $WEB . '/')['cuerpo'], 'S/ 29 mensual') !== false);
+chk('...y aparece de inmediato en la pagina publica', strpos(pedir('GET', $WEB . '/planes')['cuerpo'], 'S/ 29 mensual') !== false);
 pedir('POST', $OP . '/planes/guardar', array('_csrf' => $tok, 'id' => $pl['id'], 'nombre' => 'LabNuevo', 'cuota_mensual' => '300', 'max_webhooks' => '2', 'precio' => 'S/ 29 mensual', 'activo' => '1'), array(), $ck); // sin "publico"
-chk('al quitar "En el sitio", el plan desaparece de la pagina publica', strpos(pedir('GET', $WEB . '/')['cuerpo'], 'LabNuevo') === false);
+chk('al quitar "En el sitio", el plan desaparece de la pagina publica', strpos(pedir('GET', $WEB . '/planes')['cuerpo'], 'LabNuevo') === false);
 pedir('POST', $OP . '/planes/guardar', array('_csrf' => $tok, 'nombre' => 'LabLargo', 'max_webhooks' => '2', 'precio' => str_repeat('9', 60), 'publico' => '1'), array(), $ck);
 chk('un precio de mas de 40 caracteres se rechaza', !Db::uno("SELECT id FROM planes WHERE nombre = 'LabLargo'"));
 pedir('POST', $OP . '/planes/guardar', array('_csrf' => $tok, 'nombre' => 'LabXss', 'max_webhooks' => '2', 'precio' => '<script>x</script>', 'publico' => '1', 'activo' => '1'), array(), $ck);
-chk('un precio con codigo se muestra escapado en la pagina publica', strpos(pedir('GET', $WEB . '/')['cuerpo'], '<script>x</script>') === false);
+chk('un precio con codigo se muestra escapado en la pagina publica', strpos(pedir('GET', $WEB . '/planes')['cuerpo'], '<script>x</script>') === false);
 
 echo "\nResultado: $ok correctas, $mal con falla.\n";
 exit($mal ? 1 : 0);
