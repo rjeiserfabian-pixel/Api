@@ -181,6 +181,10 @@ class Db
             }
         }
         self::indice('CREATE INDEX idx_doc_pendientes ON documentos (estado, proximo_intento)');
+        // Listados y totales de documentos (API, portal y panel): sin estos, con muchos documentos tardan segundos
+        self::indice('CREATE INDEX idx_doc_lista ON documentos (empresa_id, entorno, id)');
+        self::indice('CREATE INDEX idx_doc_estado ON documentos (empresa_id, entorno, estado, id)');
+        self::indice('CREATE INDEX idx_doc_fecha ON documentos (empresa_id, entorno, creado, estado)');
 
         // Planes: la empresa tiene un plan; el documento recuerda en que periodo (AAAA-MM) consumio cuota
         if (!self::columnaExiste('empresas', 'plan_id')) {

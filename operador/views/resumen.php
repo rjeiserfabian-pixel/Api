@@ -1,39 +1,57 @@
-<h1>Resumen del servicio</h1>
 <?php
+include_once __DIR__ . '/../../portal/views/_iconos.php';
 $w = $worker;
 $nombresW = array('activo' => 'Activo', 'demorado' => 'Lento', 'detenido' => 'DETENIDO', 'nunca' => 'Nunca se inició');
+$claseW = $w['estado'] === 'activo' ? 'bien' : ($w['estado'] === 'demorado' ? 'lento' : '');
+$raiz = rtrim(str_replace('\\', '/', dirname(Vista::$base)), '/');
 ?>
-<div class="tarjeta">
-  <div class="etiqueta">Worker (reintentos y avisos en segundo plano)</div>
-  <div class="cifra"><span class="badge <?= $w['estado'] === 'activo' ? 'ok' : ($w['estado'] === 'demorado' ? 'espera' : 'mal') ?>"><?= h($nombresW[$w['estado']]) ?></span></div>
-  <div class="ayuda">Último latido: <?= h($w['ultimo'] ? $w['ultimo'] . ' (' . Salud::edadTexto($w['edad']) . ')' : 'nunca') ?></div>
-  <?php if ($w['estado'] === 'detenido' || $w['estado'] === 'nunca'): ?>
-    <div class="aviso error">
-      El worker no está corriendo: los documentos con error <strong>no se reintentan</strong> y los webhooks <strong>no se envían</strong>.
-      Inícielo con <code>php bin/worker.php</code> (en producción como tarea programada o servicio; ver la guía, sección 7).
-    </div>
-  <?php elseif ($w['estado'] === 'demorado'): ?>
-    <div class="aviso info">El worker no ha dado señales hace unos minutos; puede estar procesando algo lento o a punto de caerse. Revise <code>logs/worker.log</code>.</div>
-  <?php endif; ?>
-  <div class="ayuda">
-    Reintentos programados: <strong><?= (int) $colas['reintentos_programados'] ?></strong> (vencidos: <?= (int) $colas['reintentos_vencidos'] ?>) ·
-    Avisos pendientes: <strong><?= (int) $colas['entregas_pendientes'] ?></strong> ·
-    Avisos fallidos (7 días): <?= (int) $colas['entregas_fallidas_7d'] ?> ·
-    Documentos con error (7 días): <?= (int) $colas['documentos_error_7d'] ?>
-    <?php if ($colas['espera_max'] > 120): ?> · <strong>Trabajo vencido esperando <?= h(Salud::edadTexto($colas['espera_max'])) ?></strong><?php endif; ?>
+<section class="portada">
+  <div>
+    <p class="saludo">Bienvenido al panel de administración</p>
+    <h1>Resumen <span>del servicio</span></h1>
+    <p class="texto">Gestiona empresas, cobros y solicitudes de plan de forma rápida y segura con NEXOFACT.</p>
+    <a class="boton" href="#estadisticas"><?= icono('grafico') ?>Ver estadísticas<?= icono('flecha') ?></a>
   </div>
-</div>
+  <img src="<?= h($raiz . '/portal/assets/marco/portada.svg') ?>" alt="" width="480" height="280">
+</section>
 
-<div class="cuadricula">
-  <div class="tarjeta"><div class="etiqueta">Empresas activas</div><div class="cifra"><?= (int) $nEmpresas ?></div>
+<section class="tarjeta" id="estadisticas">
+  <div class="bloque-cab">
+    <h2>Resumen del servicio</h2>
+    <span class="pastilla"><?= icono('check') ?>Actualizado a las <?= h(date('H:i')) ?></span>
+  </div>
+  <div class="alerta-worker <?= $claseW ?>">
+    <span class="redondo"><?= icono($claseW === 'bien' ? 'check' : 'alerta') ?></span>
+    <div>
+      <h3>Worker (reintentos y avisos en segundo plano) <span class="badge <?= $w['estado'] === 'activo' ? 'ok' : ($w['estado'] === 'demorado' ? 'espera' : 'mal') ?>"><?= h($nombresW[$w['estado']]) ?></span></h3>
+      <p class="ayuda">Último latido: <?= h($w['ultimo'] ? $w['ultimo'] . ' (' . Salud::edadTexto($w['edad']) . ')' : 'nunca') ?></p>
+      <?php if ($w['estado'] === 'detenido' || $w['estado'] === 'nunca'): ?>
+        <p>El worker no está corriendo: los documentos con error <strong>no se reintentan</strong> y los webhooks <strong>no se envían</strong>.
+          Inícielo con <code>php bin/worker.php</code> (en producción como tarea programada o servicio; ver la guía, sección 7).</p>
+      <?php elseif ($w['estado'] === 'demorado'): ?>
+        <p>El worker no ha dado señales hace unos minutos; puede estar procesando algo lento o a punto de caerse. Revise <code>logs/worker.log</code>.</p>
+      <?php endif; ?>
+      <div class="colas">
+        <span>Reintentos programados: <strong><?= (int) $colas['reintentos_programados'] ?></strong> (vencidos: <?= (int) $colas['reintentos_vencidos'] ?>)</span>
+        <span>Avisos pendientes: <strong><?= (int) $colas['entregas_pendientes'] ?></strong></span>
+        <span>Avisos fallidos (7 días): <strong><?= (int) $colas['entregas_fallidas_7d'] ?></strong></span>
+        <span>Documentos con error (7 días): <strong><?= (int) $colas['documentos_error_7d'] ?></strong></span>
+        <?php if ($colas['espera_max'] > 120): ?><span><strong>Trabajo vencido esperando <?= h(Salud::edadTexto($colas['espera_max'])) ?></strong></span><?php endif; ?>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="cifras">
+  <div class="dato"><span class="redondo"><?= icono('empresa') ?></span><div class="etiqueta">Empresas activas</div><div class="cifra"><?= (int) $nEmpresas ?></div>
     <div class="ayuda"><?= (int) $nInactivas ?> desactivadas · <a href="<?= h(Vista::url('/empresas')) ?>">Ver</a></div></div>
-  <div class="tarjeta"><div class="etiqueta">Usuarios del portal</div><div class="cifra"><?= (int) $nUsuarios ?></div>
+  <div class="dato verde"><span class="redondo"><?= icono('usuarios') ?></span><div class="etiqueta">Usuarios del portal</div><div class="cifra"><?= (int) $nUsuarios ?></div>
     <div class="ayuda"><?= (int) $sinUsuarios ?> empresas sin ningún usuario</div></div>
-  <div class="tarjeta"><div class="etiqueta">Documentos en producción (<?= h($periodo) ?>)</div><div class="cifra"><?= (int) $docsMes ?></div>
+  <div class="dato morado"><span class="redondo"><?= icono('documento') ?></span><div class="etiqueta">Documentos en producción (<?= h($periodo) ?>)</div><div class="cifra"><?= (int) $docsMes ?></div>
     <div class="ayuda">Aceptados o en proceso, todas las empresas</div></div>
-  <div class="tarjeta"><div class="etiqueta">Contactos del sitio sin atender</div><div class="cifra"><?= (int) $nContactos ?></div>
+  <div class="dato naranja"><span class="redondo"><?= icono('contacto') ?></span><div class="etiqueta">Contactos del sitio sin atender</div><div class="cifra"><?= (int) $nContactos ?></div>
     <div class="ayuda"><a href="<?= h(Vista::url('/contactos')) ?>">Ver bandeja</a></div></div>
-  <div class="tarjeta"><div class="etiqueta">Solicitudes de plan</div><div class="cifra"><?= (int) $nSolicitudes ?></div>
+  <div class="dato celeste"><span class="redondo"><?= icono('solicitud') ?></span><div class="etiqueta">Solicitudes de plan</div><div class="cifra"><?= (int) $nSolicitudes ?></div>
     <div class="ayuda"><a href="<?= h(Vista::url('/solicitudes')) ?>">Revisar</a></div></div>
 </div>
 

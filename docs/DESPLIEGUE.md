@@ -103,6 +103,8 @@ sudo chmod -R u+rwX,g-w,o-rwx storage logs
 php bin/admin.php db:copiar --dsn="pgsql:host=127.0.0.1;port=5432;dbname=api_sunat" --user=api_sunat --pass='LA-CONTRASENA'
 ```
 
+**Al actualizar el código** ejecute `php bin/admin.php init`: aplica los cambios de la base (tablas, columnas e índices) sin borrar datos.
+
 **Datos iniciales:**
 
 ```bash

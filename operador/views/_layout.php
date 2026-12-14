@@ -4,38 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title><?= h(isset($titulo) ? $titulo : 'Operador') ?> · Operador API SUNAT</title>
+<title><?= h(isset($titulo) ? $titulo : 'Operador') ?> · <?= $_vista === 'login' ? 'NEXOFACT' : 'Operador API SUNAT' ?></title>
+<?php $accesoCarpeta = rtrim(str_replace('\\', '/', dirname(Vista::$base)), '/') . '/portal/assets/acceso'; ?>
+<?php if ($_vista === 'login'): // pantalla de acceso: diseno propio, sin los estilos del panel ?>
+<link rel="stylesheet" href="<?= h($accesoCarpeta . '/acceso.css') ?>">
+</head>
+<body class="acceso-nx">
+<?= $contenido ?>
+<script src="<?= h($accesoCarpeta . '/acceso.js') ?>" defer></script>
+</body>
+</html>
+<?php return; endif; ?>
 <link rel="stylesheet" href="<?= h(dirname(Vista::$base) . '/portal/assets/portal.css') ?>">
 <link rel="stylesheet" href="<?= h(Vista::url('/assets/operador.css')) ?>">
+<link rel="stylesheet" href="<?= h(dirname(Vista::$base) . '/portal/assets/panel.css') ?>">
 </head>
 <body class="modo-operador">
-<?php if ($_menu): ?>
-<div class="layout">
-  <aside class="lateral">
-    <div class="marca">API SUNAT <span class="etiqueta-op">OPERADOR</span></div>
-    <nav>
-      <?php
-      $items = array('resumen' => array('/', 'Resumen'), 'empresas' => array('/empresas', 'Empresas'), 'solicitudes' => array('/solicitudes', 'Solicitudes de plan'),
-          'cobros' => array('/cobros', 'Cobros'), 'contactos' => array('/contactos', 'Contactos del sitio'), 'planes' => array('/planes', 'Planes'), 'ajustes' => array('/ajustes', 'Ajustes'), 'usuarios' => array('/usuarios', 'Usuarios'), 'actividad' => array('/actividad', 'Actividad'), 'cuenta' => array('/cuenta', 'Mi cuenta'));
-      foreach ($items as $clave => $it): ?>
-        <a href="<?= h(Vista::url($it[0])) ?>" class="<?= (isset($seccion) && $seccion === $clave) ? 'activo' : '' ?>"><?= h($it[1]) ?><?= ($clave === 'solicitudes' && $nSolicitudes > 0) ? ' <span class="badge espera">' . (int) $nSolicitudes . '</span>' : '' ?><?= ($clave === 'cobros' && $nCobros > 0) ? ' <span class="badge espera">' . (int) $nCobros . '</span>' : '' ?><?= ($clave === 'contactos' && $nContactos > 0) ? ' <span class="badge espera">' . (int) $nContactos . '</span>' : '' ?></a>
-      <?php endforeach; ?>
-    </nav>
-  </aside>
-  <div class="principal">
-    <div class="barra">
-      <div class="quien"><strong><?= h($operador['nombre']) ?></strong> · <?= h($operador['email']) ?></div>
-      <div>
-        <?php $wc = array('activo' => 'ok', 'demorado' => 'espera', 'detenido' => 'mal', 'nunca' => 'mal'); $wt = array('activo' => 'Worker activo', 'demorado' => 'Worker lento', 'detenido' => 'Worker DETENIDO', 'nunca' => 'Worker sin iniciar'); ?>
-        <a class="badge <?= h($wc[$worker['estado']]) ?>" href="<?= h(Vista::url('/')) ?>" title="Último latido: <?= h($worker['ultimo'] ? $worker['ultimo'] : 'nunca') ?>"><?= h($wt[$worker['estado']]) ?></a>
-        <form class="linea" method="post" action="<?= h(Vista::url('/logout')) ?>">
-          <input type="hidden" name="_csrf" value="<?= h($csrf) ?>">
-          <button class="suave chico" type="submit">Salir</button>
-        </form>
-      </div>
-    </div>
-    <div class="contenido">
-<?php endif; ?>
+<?php if ($_menu):
+    $menu = array('resumen' => array('/', 'Resumen', 'inicio'), 'empresas' => array('/empresas', 'Empresas', 'empresa'), 'solicitudes' => array('/solicitudes', 'Solicitudes de plan', 'solicitud', $nSolicitudes),
+        'cobros' => array('/cobros', 'Cobros', 'cobro', $nCobros), 'contactos' => array('/contactos', 'Contactos del sitio', 'contacto', $nContactos), 'planes' => array('/planes', 'Planes', 'plan'),
+        'ajustes' => array('/ajustes', 'Ajustes', 'ajustes'), 'usuarios' => array('/usuarios', 'Usuarios', 'usuarios'), 'actividad' => array('/actividad', 'Actividad', 'actividad'), 'cuenta' => array('/cuenta', 'Mi cuenta', 'cuenta'));
+    $wc = array('activo' => 'ok', 'demorado' => 'espera', 'detenido' => 'mal', 'nunca' => 'mal');
+    $wt = array('activo' => 'Worker activo', 'demorado' => 'Worker lento', 'detenido' => 'Worker DETENIDO', 'nunca' => 'Worker sin iniciar');
+    $avisos = array();
+    if ($wc[$worker['estado']] === 'mal') {
+        $avisos[] = array('n' => 1, 'texto' => 'El worker no está corriendo', 'url' => '/');
+    }
+    foreach (array(array($nSolicitudes, 'solicitud(es) de plan por revisar', '/solicitudes'), array($nCobros, 'cobro(s) por vencer o en gracia', '/cobros'), array($nContactos, 'contacto(s) del sitio sin atender', '/contactos')) as $x) {
+        if ($x[0] > 0) {
+            $avisos[] = array('n' => (int) $x[0], 'texto' => (int) $x[0] . ' ' . $x[1], 'url' => $x[2]);
+        }
+    }
+    $marco = array('menu' => $menu, 'nombre' => $operador['nombre'], 'rol' => 'Operador', 'detalle' => $operador['email'], 'cuenta' => '/cuenta', 'promo' => '/planes',
+        'buscar' => array('/empresas', 'q', 'Buscar empresa por RUC o nombre'), 'avisos' => $avisos,
+        'extra' => '<a class="badge ' . $wc[$worker['estado']] . ' estado-worker" href="' . h(Vista::url('/')) . '" title="Último latido: ' . h($worker['ultimo'] ? $worker['ultimo'] : 'nunca') . '">' . h($wt[$worker['estado']]) . '</a>');
+    include __DIR__ . '/../../portal/views/_marco_inicio.php';
+endif; ?>
       <?php if (!empty($flash)): ?><div class="aviso <?= h($flash['tipo']) ?>" role="alert"><?= h($flash['msg']) ?></div><?php endif; ?>
       <?php if (!empty($secreto)): ?>
         <div class="secreto" role="alert">
@@ -45,12 +49,9 @@
         </div>
       <?php endif; ?>
       <?= $contenido ?>
-<?php if ($_menu): ?>
-    </div>
-  </div>
-</div>
-<?php endif; ?>
+<?php if ($_menu) { include __DIR__ . '/../../portal/views/_marco_fin.php'; } ?>
 <script src="<?= h(dirname(Vista::$base) . '/portal/assets/portal.js') ?>" defer></script>
 <script src="<?= h(Vista::url('/assets/operador.js')) ?>" defer></script>
+<script src="<?= h(dirname(Vista::$base) . '/portal/assets/panel.js') ?>" defer></script>
 </body>
 </html>

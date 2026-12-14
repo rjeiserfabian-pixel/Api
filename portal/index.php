@@ -80,7 +80,7 @@ function pagina($vista, array $datos = array(), $menu = true, $status = 200)
     http_response_code($status);
     $base = array('csrf' => Sesion::token(), 'flash' => Sesion::tomarFlash(), 'secreto' => Sesion::tomarSecreto(), 'rutaActual' => $ruta);
     if ($menu) {
-        $base += array('usuario' => $usuario, 'empresa' => $empresa, 'entorno' => $entorno);
+        $base += array('usuario' => $usuario, 'empresa' => $empresa, 'entorno' => $entorno, 'avisoCuenta' => Cobros::aviso($empresa['id']));
     }
     Vista::render($vista, array_merge($base, $datos), $menu);
     exit;
@@ -221,6 +221,19 @@ if ($ruta === '/documentos' && $metodo === 'GET') {
         $f['numero'] = $_GET['numero'];
         $where .= ' AND numero_n = ?';
         $p[] = (int) $f['numero'];
+    }
+    // buscador de la barra superior: "F001-125", "F001" o solo el numero
+    if (isset($_GET['buscar']) && is_string($_GET['buscar']) && preg_match('/^\s*(?:([A-Za-z][A-Za-z0-9]{0,15}))?\s*-?\s*(\d{1,8})?\s*$/', $_GET['buscar'], $mb)) {
+        if (!empty($mb[1])) {
+            $f['serie'] = strtoupper($mb[1]);
+            $where .= ' AND serie = ?';
+            $p[] = $f['serie'];
+        }
+        if (isset($mb[2]) && $mb[2] !== '') {
+            $f['numero'] = $mb[2];
+            $where .= ' AND numero_n = ?';
+            $p[] = (int) $mb[2];
+        }
     }
     $porPagina = 20;
     $total = (int) Db::uno("SELECT COUNT(*) AS n FROM documentos WHERE $where", $p)['n'];
