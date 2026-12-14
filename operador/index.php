@@ -28,7 +28,7 @@ Vista::$dir = __DIR__ . '/views';
 header("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
-header('Referrer-Policy: no-referrer');
+header('Referrer-Policy: same-origin'); // con no-referrer el navegador manda Origin: null y se rechaza el formulario
 header('Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()');
 header('Cross-Origin-Opener-Policy: same-origin');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');

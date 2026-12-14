@@ -227,7 +227,7 @@ $r = $c->get('/login');
 $csp = isset($r['cab']['content-security-policy']) ? $r['cab']['content-security-policy'] : '';
 chk('la pagina de acceso responde 200', $r['http'] === 200);
 chk("CSP estricta (sin 'unsafe-inline', sin marcos)", strpos($csp, "default-src 'none'") !== false && strpos($csp, 'unsafe-inline') === false && strpos($csp, "frame-ancestors 'none'") !== false, $csp);
-chk('X-Frame-Options, nosniff, no-referrer, no-store, noindex', $r['cab']['x-frame-options'] === 'DENY' && $r['cab']['x-content-type-options'] === 'nosniff' && $r['cab']['referrer-policy'] === 'no-referrer'
+chk('X-Frame-Options, nosniff, no-referrer, no-store, noindex', $r['cab']['x-frame-options'] === 'DENY' && $r['cab']['x-content-type-options'] === 'nosniff' && $r['cab']['referrer-policy'] === 'same-origin'
     && strpos($r['cab']['cache-control'], 'no-store') !== false && strpos($r['cab']['x-robots-tag'], 'noindex') !== false);
 chk('no revela la version de PHP', !isset($r['cab']['x-powered-by']));
 $ck = isset($r['set'][0]) ? $r['set'][0] : '';

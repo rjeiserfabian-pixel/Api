@@ -248,7 +248,7 @@ chk('el total acepta "118", "118.00", 118.0 y rechaza "118.005", "-1" y texto', 
 echo "\n== 5) Pagina publica /verificar\n";
 $r = web('/verificar');
 chk('el formulario de consulta abre (200)', $r['http'] === 200 && strpos($r['cuerpo'], 'Verifique un comprobante electrónico') !== false);
-chk('no se indexa ni se guarda: noindex, no-store, no-referrer, CSP estricta y sin scripts en linea', strpos($r['cab']['x-robots-tag'], 'noindex') !== false && strpos($r['cab']['cache-control'], 'no-store') !== false && $r['cab']['referrer-policy'] === 'no-referrer'
+chk('no se indexa ni se guarda: noindex, no-store, no-referrer, CSP estricta y sin scripts en linea', strpos($r['cab']['x-robots-tag'], 'noindex') !== false && strpos($r['cab']['cache-control'], 'no-store') !== false && $r['cab']['referrer-policy'] === 'same-origin'
     && strpos($r['cab']['content-security-policy'], 'unsafe-inline') === false && !preg_match('/<script(?![^>]*\ssrc=)/i', $r['cuerpo']) && !preg_match('/\sstyle\s*=/i', $r['cuerpo']));
 $u1 = '/verificar/' . enlace($RUC, '01', 'F001', 150, 'live');
 $r = web($u1);

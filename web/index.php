@@ -189,7 +189,7 @@ if ($ruta === '/contacto' && $metodo === 'POST') {
 } elseif (preg_match('#^/verificar(?:/([A-Za-z0-9\-]{20,60}))?(/qr)?$#', $ruta, $mv) && (isset($mv[1]) || !isset($mv[2])) && in_array($metodo, array('GET', 'HEAD', 'POST'), true)) {
     // ---- Verificacion de documentos: nunca se indexa ni se guarda en cache ----
     header('X-Robots-Tag: noindex, nofollow');
-    header('Referrer-Policy: no-referrer');
+    header('Referrer-Policy: same-origin'); // con no-referrer el navegador manda Origin: null y se rechaza el formulario
     header('Cache-Control: no-store');
     $slug = isset($mv[1]) && $mv[1] !== '' ? $mv[1] : null;
     $resultado = null;

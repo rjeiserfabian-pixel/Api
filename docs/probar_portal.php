@@ -201,7 +201,7 @@ $r = $c->get('/login');
 $csp = isset($r['cab']['content-security-policy']) ? $r['cab']['content-security-policy'] : '';
 chk('responde 200', $r['http'] === 200);
 chk("CSP estricta: default-src 'none', solo scripts propios, sin 'unsafe-inline', sin marcos", strpos($csp, "default-src 'none'") !== false && strpos($csp, "script-src 'self'") !== false && strpos($csp, 'unsafe-inline') === false && strpos($csp, "frame-ancestors 'none'") !== false && strpos($csp, "form-action 'self'") !== false, $csp);
-chk('anti-clickjacking (X-Frame-Options DENY), nosniff y Referrer-Policy', ($r['cab']['x-frame-options'] === 'DENY') && ($r['cab']['x-content-type-options'] === 'nosniff') && ($r['cab']['referrer-policy'] === 'no-referrer'));
+chk('anti-clickjacking (X-Frame-Options DENY), nosniff y Referrer-Policy', ($r['cab']['x-frame-options'] === 'DENY') && ($r['cab']['x-content-type-options'] === 'nosniff') && ($r['cab']['referrer-policy'] === 'same-origin'));
 chk('no se guarda en cache (no-store)', strpos($r['cab']['cache-control'], 'no-store') !== false);
 chk('no revela la version de PHP (sin X-Powered-By)', !isset($r['cab']['x-powered-by']));
 $ck = isset($r['set'][0]) ? $r['set'][0] : '';
