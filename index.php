@@ -1,9 +1,12 @@
 <?php
+require_once __DIR__ . '/libraries/compat.php';
+require_once __DIR__ . '/libraries/errores.php';
+require_once __DIR__ . '/libraries/sunat/SunatEnvio.php';
 require 'libraries/Numletras.php';
 require 'libraries/Variables_diversas_model.php';
 require 'libraries/efactura.php';
 
-require_once ('libraries/fpdf/fpdf.php');
+require_once __DIR__ . '/vendor/autoload.php';
 require_once ('libraries/qr/phpqrcode/qrlib.php');
 
 header('Access-Control-Allow-Origin: *');
@@ -38,7 +41,7 @@ crear_pdf($empresa, $cliente, $venta, $detalle, $nombre_archivo);
 function crear_xml($nombre, $empresa, $cliente, $venta, $detalle){
     $xml = desarrollo_xml($empresa, $cliente, $venta, $detalle);
     $archivo = fopen($nombre, "w+");
-    fwrite($archivo, utf8_decode($xml));
+    fwrite($archivo, a_latin1($xml));
     fclose($archivo);
 }
 
@@ -279,12 +282,12 @@ function ws_sunat($empresa, $nombre_archivo){
         //cod_7: serie de documento
         //cod_8: numero ticket
         //$ruta_dominio = "https://grupofact.com/API_SUNAT/ws";
-        $ruta_dominio = "https://facturacionintegral.com/aplicaciones_sistemas/API_SUNAT/";
+        $ruta_dominio = (new variables_diversas_model())->carpeta_actual();
         $user_sec_usu = ($empresa['modo'] == 1) ? $empresa['usu_secundario_produccion_user'] : 'MODDATOS';
         $user_sec_pass = ($empresa['modo'] == 1) ? $empresa['usu_secundario_produccion_password'] : 'moddatos';
-        $url = $ruta_dominio."/ws_sunat/index.php?numero_documento=".$nombre_archivo."&cod_1=1&cod_2=".$empresa['modo']."&cod_3=".$empresa['ruc']."&cod_4=".$user_sec_usu."&cod_5=".$user_sec_pass."&cod_6=1";
+        
         //echo $url;exit;
-        $data = file_get_contents($url);
+        $data = SunatEnvio::comprobante($nombre_archivo, $empresa['modo'], $empresa['ruc'], $user_sec_usu, $user_sec_pass, $ruta_dominio);
         $info = json_decode($data, TRUE);
         
         $respuesta_codigo = '';
@@ -339,7 +342,7 @@ function crear_pdf($empresa, $cliente, $venta, $detalle, $nombre){
     $pdf->Cell(74, 6, $empresa["razon_social"], 0, 1, 'C');
 
     $pdf->Cell(74,6,"RUC: ".$empresa["ruc"],0,1,'C');
-    $pdf->MultiCell(74,5, utf8_decode($empresa["domicilio_fiscal"]));
+    $pdf->MultiCell(74,5, a_latin1($empresa["domicilio_fiscal"]));
     $pdf->Cell(74,1,"-----------------------------------------------------------------------------",0,0,'C');
     $pdf->Ln(4);
     
@@ -352,7 +355,7 @@ function crear_pdf($empresa, $cliente, $venta, $detalle, $nombre){
             break;        
     }        
 
-    $pdf->Cell(74,7,utf8_decode($tipo_documento." DE VENTA ELECTRÓNICA"),0,0,'L');
+    $pdf->Cell(74,7,a_latin1($tipo_documento." DE VENTA ELECTRÓNICA"),0,0,'L');
     $pdf->Ln(5);
     $pdf->Cell(74,7,$venta["serie"]."-".$venta["numero"],0,0,'L');
     $pdf->Ln(5);
@@ -372,8 +375,8 @@ function crear_pdf($empresa, $cliente, $venta, $detalle, $nombre){
             break;        
     }    
     
-    $pdf->MultiCell(74,5, utf8_decode("Cliente: " . $cliente["razon_social_nombres"]));
-    $pdf->Cell(74, 7,utf8_decode($tipo_documento_cliente . ": ". $cliente['numero_documento']),0,1,'L');
+    $pdf->MultiCell(74,5, a_latin1("Cliente: " . $cliente["razon_social_nombres"]));
+    $pdf->Cell(74, 7,a_latin1($tipo_documento_cliente . ": ". $cliente['numero_documento']),0,1,'L');
     $pdf->Cell(74,1,"-----------------------------------------------------------------------------",0,1,'C');
     
     $pdf->Cell(16,7,"Productos",'B',0,'L');
@@ -382,7 +385,7 @@ function crear_pdf($empresa, $cliente, $venta, $detalle, $nombre){
     $pdf->Ln(4);
         
     $impuesto = 1.18;
-    $pdf->Cell(60,10,utf8_decode($detalle[0]['producto']),0,0,'L');
+    $pdf->Cell(60,10,a_latin1($detalle[0]['producto']),0,0,'L');
     $pdf->Cell(10,10,number_format(($detalle[0]['cantidad']*($detalle[0]['precio_base']*$impuesto)), 2),0,0,'R');
     $pdf->Ln(4);
     $pdf->Cell(12,10,number_format($detalle[0]['precio_base']*$impuesto,2)." x ".$detalle[0]['cantidad'],0,0,'L');
@@ -407,7 +410,7 @@ function crear_pdf($empresa, $cliente, $venta, $detalle, $nombre){
     $pdf->Cell(20,7,"S/. ".$venta['total_a_pagar'],0,1,'R');
     $pdf->Ln(4);
     
-    $pdf->MultiCell(0,5, utf8_decode($totalLetras));        
+    $pdf->MultiCell(0,5, a_latin1($totalLetras));        
     $rutaqr = GetImgQr($venta, $empresa, $tipo_documento, $cliente);
     
     $respuesta  = getFirma($nombre);

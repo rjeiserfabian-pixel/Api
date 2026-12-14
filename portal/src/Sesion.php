@@ -43,8 +43,12 @@ class Sesion
         ini_set('session.use_only_cookies', '1');
         ini_set('session.use_trans_sid', '0');
         ini_set('session.gc_maxlifetime', (string) (self::ABSOLUTA + 3600));
-        // PHP 7.2 no tiene el parametro SameSite: se agrega al "path" (truco estandar)
-        session_set_cookie_params(0, self::base() . '/; samesite=Strict', '', self::esHttps(), true);
+        // SameSite=Strict: nativo desde PHP 7.3; en 7.2 se agrega al "path" (ver opcionesCookie)
+        if (PHP_VERSION_ID >= 70300) {
+            session_set_cookie_params(array('lifetime' => 0, 'path' => self::base() . '/', 'secure' => self::esHttps(), 'httponly' => true, 'samesite' => 'Strict'));
+        } else {
+            session_set_cookie_params(0, self::base() . '/; samesite=Strict', '', self::esHttps(), true);
+        }
         session_start();
 
         $ahora = time();
@@ -94,7 +98,11 @@ class Sesion
     {
         $_SESSION = array();
         if (ini_get('session.use_cookies')) {
-            setcookie(session_name(), '', time() - 3600, self::base() . '/; samesite=Strict', '', self::esHttps(), true);
+            if (PHP_VERSION_ID >= 70300) {
+                setcookie(session_name(), '', array('expires' => time() - 3600, 'path' => self::base() . '/', 'secure' => self::esHttps(), 'httponly' => true, 'samesite' => 'Strict'));
+            } else {
+                setcookie(session_name(), '', time() - 3600, self::base() . '/; samesite=Strict', '', self::esHttps(), true);
+            }
         }
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_destroy();

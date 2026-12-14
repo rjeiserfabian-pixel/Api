@@ -2,7 +2,7 @@
 header ('Content-type: text/html; charset=utf-8'); 
 require 'see/lib/xmlseclibs-master/xmlseclibs.php';
 class Factura{
-	public function firmar(DOMDocument $domDocument, $ruc="", $modo, $rucEmpresa=""){
+	public function firmar(DOMDocument $domDocument, $ruc, $modo, $rucEmpresa=""){
                 //echo "modo:".$modo;
 		$ReferenceNodeName = 'ExtensionContent';
 //                $privateKey = file_get_contents('prueba/server_key.pem');

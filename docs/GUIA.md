@@ -344,6 +344,14 @@ php bin/respaldo.php listar | verificar | restaurar --desde=… --destino=…
 Archivos de ejemplo en `deploy/`: Apache, Nginx (referencia), servicio del worker, respaldo diario (systemd), tareas de Windows y `.env` de producción.
 ## 17. Probar que todo funciona
 
+Todo de una vez (con Apache encendido; sale con error si algo falla):
+
+```bash
+php docs/probar_todo.php --key=sk_test_XXXXXXXX [--base=http://localhost/API_SUNAT]
+```
+
+`docs/probar_motor.php` cubre además las consultas de ticket y la liquidación de compra. O una por una:
+
 ```bash
 # Prueba real: ejecuta los ejemplos contra la API y verifica los resultados (usa SUNAT beta)
 php docs/probar.php --key=sk_test_XXXXXXXX [--base=http://localhost/API_SUNAT/v1]
@@ -371,6 +379,15 @@ php docs/probar_respaldo.php                         # respaldos: crear, verific
 Rechaza llaves `sk_live_` a propósito. Úsela **después de cada cambio**: si todo sale `[OK]`, la API sigue funcionando.
 
 También puede importar `postman/API_SUNAT_v1.postman_collection.json` en Postman (44 peticiones con tests automáticos): ponga su llave de prueba en la variable `api_key` y ejecute primero «00 Iniciar tanda de numeros».
+
+### Probar el envío de guías sin emitirlas (solo motor, `modo: "2"`)
+
+SUNAT no tiene entorno de pruebas para guías. Para probar el envío, `post_guia.php` y `post_guia_ticket.php` aceptan `empresa.modo = "2"`, que usa el servidor de pruebas de Nubefact (`https://gre-test.nubefact.com/v1`).
+
+- Es un servidor de un tercero, **no es SUNAT**: un "aceptado" ahí no tiene validez legal ni garantiza que SUNAT acepte la guía real.
+- Solo admite `empresa.ruc = 20161515648`. Envíe únicamente datos ficticios. Las credenciales que mande se ignoran y se usan las públicas de prueba.
+- La placa va sin guion (`ABC123`) y el traslado no puede empezar antes de la emisión.
+- La API `/v1` no usa este modo: con `sk_test` las guías siguen sin enviarse.
 
 ## 18. Administración (solo línea de comandos)
 
@@ -413,7 +430,13 @@ php docs/probar.php --key=sk_test_XXXX && php docs/probar_numeracion.php --key=s
 
 Respalde la base y `APP_KEY` juntas: los secretos guardados solo se descifran con esa llave.
 
-## 19. Regenerar la documentación
+## 19. Dependencias y estructura del envío
+
+- `dompdf` y `fpdf` se instalan con Composer (`composer.json`). La carpeta `vendor/` va incluida en el repositorio: el servidor no necesita Composer. Para actualizar: `composer update --no-dev` (necesita PHP 7.2.5 o superior para ejecutar Composer), luego `composer audit` y `php docs/probar_todo.php`.
+- `libraries/see` (firma XML) y `libraries/qr` siguen copiadas a mano: la de firma está **modificada** (plantilla propia), así que reemplazarla cambiaría los XML firmados. Tiene avisos de seguridad publicados que solo se corrigen en la versión 4 (PHP 8), por lo que conviene migrarla cuando el servidor use PHP 8.
+- El envío a SUNAT está en `libraries/sunat/SunatEnvio.php` (antes eran scripts web en `ws_sunat/`).
+
+## 20. Regenerar la documentación
 
 Los ejemplos viven en `docs/ejemplos.php` (única fuente). Si cambia algo:
 
@@ -423,7 +446,7 @@ php postman/gen_v1.php            # colección de Postman
 php docs/probar.php --key=sk_test_…   # confirma que los ejemplos siguen funcionando
 ```
 
-## 20. Limitaciones conocidas
+## 21. Limitaciones conocidas
 
 - Un número **reservado** que nunca se envía queda como hueco en la serie (todavía no hay una operación para liberarlo).
 - Los tickets de **resumen, baja y reversión** no se resuelven solos (solo los de guías): se consultan con `POST /tickets`.

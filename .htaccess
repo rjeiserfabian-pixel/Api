@@ -15,6 +15,8 @@ Options -Indexes
 # Repositorio git: nunca debe poder descargarse por web
 <IfModule mod_rewrite.c>
   RewriteRule (^|/)\.git(/|$) - [R=404,L]
+  # Dependencias de Composer: solo las usa PHP, nunca se sirven por web
+  RewriteRule ^vendor(/|$) - [R=404,L]
 </IfModule>
 
 # Archivos sensibles o de diagnostico: bloqueados por web

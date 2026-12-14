@@ -1,6 +1,9 @@
 <?php
 require_once __DIR__ . '/libraries/guard.php';
-require_once './libraries/dompdf/autoload.inc.php';
+require_once __DIR__ . '/libraries/compat.php';
+require_once __DIR__ . '/libraries/errores.php';
+require_once __DIR__ . '/libraries/sunat/SunatEnvio.php';
+require_once __DIR__ . '/vendor/autoload.php';
 use Dompdf\Dompdf;
 
 header('Access-Control-Allow-Origin: *');
@@ -73,7 +76,7 @@ ws_sunat($empresa, $nombre_archivo, $obj_variables_diversas_model);
 function crear_xml($nombre, $empresa, $proveedor, $lugar_operacion, $venta, $detalle, $cuotas, $guias_adjuntas, $obj_variables_diversas_model){
     $xml = desarrollo_xml($empresa, $proveedor, $lugar_operacion, $venta, $detalle, $cuotas, $guias_adjuntas, $obj_variables_diversas_model);
     $archivo = fopen($nombre, "w+");
-    fwrite($archivo, utf8_decode($xml));
+    fwrite($archivo, a_latin1($xml));
     fclose($archivo);
 }
 
@@ -134,7 +137,7 @@ $xml .= '<cac:Signature>
                 <cbc:ID>'.$empresa['ruc'].'</cbc:ID>
             </cac:PartyIdentification>
             <cac:PartyName>
-                <cbc:Name><![CDATA['.utf8_encode($empresa['razon_social']).']]></cbc:Name>
+                <cbc:Name><![CDATA['.de_latin1($empresa['razon_social']).']]></cbc:Name>
             </cac:PartyName>
         </cac:SignatoryParty>
         <cac:DigitalSignatureAttachment>
@@ -376,13 +379,13 @@ function ws_sunat($empresa, $nombre_archivo, $obj_variables_diversas_model){
         $ruta_dominio   = $obj_variables_diversas_model->carpeta_actual();
         $user_sec_usu   = ($empresa['modo'] == 1) ? $empresa['usu_secundario_produccion_user'] : 'MODDATOS';
         $user_sec_pass  = ($empresa['modo'] == 1) ? $empresa['usu_secundario_produccion_password'] : 'moddatos';
-        $url = $ruta_dominio."/ws_sunat/index.php?numero_documento=".$nombre_archivo."&cod_1=1&cod_2=".$empresa['modo']."&cod_3=".$empresa['ruc']."&cod_4=".$user_sec_usu."&cod_5=".$user_sec_pass."&cod_6=1";
+        
         //echo $url;exit;
         
         //$respuesta = getFirma($nombre_archivo);
         //var_dump($respuesta);exit;
         
-        $data = file_get_contents($url);
+        $data = SunatEnvio::comprobante($nombre_archivo, $empresa['modo'], $empresa['ruc'], $user_sec_usu, $user_sec_pass, $ruta_dominio);
         $info = json_decode($data);
 
         $jsondata = array(

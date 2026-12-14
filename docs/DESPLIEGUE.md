@@ -30,7 +30,7 @@ Esta guía lleva el sistema desde "funciona en mi PC" hasta "atiende clientes re
 - **Dominio** con acceso a su panel de DNS: necesitará dos registros `A` (`www` y `api`) hacia la IP del servidor.
 - **Windows/XAMPP no se recomienda** para producción (hay una opción en la sección 6, pero Linux es más estable y seguro).
 
-> **Sobre la versión de PHP.** El sistema se desarrolló y se probó con **PHP 7.2**. El código nuevo (API, portal, panel, sitio) usa solo funciones compatibles con 7.2 en adelante, pero el **motor antiguo** (`post.php`, Greenter y las librerías de firma/PDF) **no se ha probado con PHP 8**. Lo más seguro es instalar **PHP 7.4** (Ubuntu 20.04 y Debian 11 lo traen; en Ubuntu 22.04 se obtiene con `ppa:ondrej/php`). Si prefiere PHP 8.x, ejecute **todas** las pruebas antes de abrir al público y esté preparado para ajustes.
+> **Sobre la versión de PHP.** El sistema funciona con **PHP 7.2** y se probó completo (API, portal, panel, sitio y motor contra SUNAT beta) también con **PHP 8.3**. Para un servidor nuevo use una versión con soporte (8.3 o superior) y ejecute `php docs/probar_todo.php` antes de abrir al público. Los comandos de abajo usan 7.4 como ejemplo: cambie el número de versión por el que instale.
 
 ## 2. Instalar el software (Ubuntu/Debian, ejemplo con PHP 7.4)
 

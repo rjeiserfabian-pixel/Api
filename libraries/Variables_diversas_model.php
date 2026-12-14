@@ -156,7 +156,7 @@ class Variables_diversas_model{
     }
 
     // TaxAmount impuesto total por item (por todas las cantidades) sin considerar el impuesto a la bolsa
-    public function tax_by_product($cantidad, $precio_base, $codigo_de_tributo, $percent, $descuento = 0, $total_gratuita_igv){
+    public function tax_by_product($cantidad, $precio_base, $codigo_de_tributo, $percent, $descuento, $total_gratuita_igv){
         $taxAmount = '';        
         switch ($codigo_de_tributo) {
             case 1000:

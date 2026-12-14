@@ -1,7 +1,7 @@
 <?php
 
 //call main fpdf file
-require('fpdf.php');
+require_once __DIR__ . '/../../vendor/autoload.php';
 
 //create new class extending fpdf class
 class PDF_MC_Table extends FPDF {

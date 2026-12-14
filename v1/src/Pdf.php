@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../libraries/compat.php';
 /**
  * PDF propio de la API (representacion impresa de factura, boleta y notas de credito/debito), en formato A4 o ticket de 80 mm.
  *
@@ -6,7 +7,7 @@
  * no se guarda ningun PDF. Incluye el codigo QR estandar de SUNAT, la huella de la firma y, si la empresa lo permite, el enlace y QR
  * de verificacion publica. Usa FPDF (libraries/fpdf), sin dependencias nuevas.
  */
-require_once dirname(__DIR__, 2) . '/libraries/fpdf/fpdf.php';
+require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
 require_once __DIR__ . '/Comprobante.php';
 require_once __DIR__ . '/PdfConfig.php';
 require_once __DIR__ . '/Verificacion.php';
@@ -21,7 +22,7 @@ class PdfDoc extends FPDF
     {
         $s = (string) $s;
         $r = @iconv('UTF-8', 'windows-1252//TRANSLIT//IGNORE', $s);
-        return $r === false ? utf8_decode($s) : $r;
+        return $r === false ? a_latin1($s) : $r;
     }
 
     public static function hexARgb($hex)

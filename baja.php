@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/libraries/guard.php';
+require_once __DIR__ . '/libraries/errores.php';
+require_once __DIR__ . '/libraries/sunat/SunatEnvio.php';
 header('Access-Control-Allow-Origin: *');
 header("HTTP/1.1");
 date_default_timezone_set("America/Lima");
@@ -45,10 +47,10 @@ $obj_variables_diversas_model = new variables_diversas_model();
 $ruta_dominio = $obj_variables_diversas_model->carpeta_actual();
 $user_sec_usu = ($empresa['modo'] == 0) ? 'MODDATOS' : $empresa['usu_secundario_user'];
 $user_sec_pass = ($empresa['modo'] == 0) ? 'moddatos' : $empresa['usu_secundario_password'];        
-$ws = $ruta_dominio."/ws_sunat/baja_envia_ticket.php?numero_documento=".$nombre_archivo."&cod_1=1&cod_2=".$empresa['modo']."&cod_3=".$empresa['ruc']."&cod_4=".$user_sec_usu."&cod_5=".$user_sec_pass."&cod_6=2";
+
 //echo $ws;exit;
 
-$data = file_get_contents($ws);
+$data = SunatEnvio::baja($nombre_archivo, $empresa['modo'], $empresa['ruc'], $user_sec_usu, $user_sec_pass);
 $info = json_decode($data, TRUE);
 
 /////////GUARDO EN BBDD

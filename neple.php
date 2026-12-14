@@ -1,5 +1,6 @@
 <?php
-require_once './libraries/dompdf/autoload.inc.php';
+require_once __DIR__ . '/libraries/errores.php';
+require_once __DIR__ . '/vendor/autoload.php';
 use Dompdf\Dompdf;
 $dompdf = new Dompdf();
 

@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/libraries/guard.php';
+require_once __DIR__ . '/libraries/errores.php';
+require_once __DIR__ . '/libraries/sunat/SunatEnvio.php';
 header('Access-Control-Allow-Origin: *');
 header("HTTP/1.1");
 date_default_timezone_set("America/Lima");
@@ -24,8 +26,8 @@ $obj_variables_diversas_model = new variables_diversas_model();
 $ruta_dominio = $obj_variables_diversas_model->carpeta_actual();
 $user_sec_usu = ($empresa['modo'] == 0) ? 'MODDATOS' : $empresa['usu_secundario_user'];
 $user_sec_pass = ($empresa['modo'] == 0) ? 'moddatos' : $empresa['usu_secundario_password'];
-$url = $ruta_dominio."/ws_sunat/baja_recibe_ticket.php?cod_1=".$empresa['modo']."&cod_2=".$empresa['ruc']."&cod_3=".$user_sec_usu."&cod_4=".$user_sec_pass."&cod_5=".$anulaciones['ticket'];
+
 //echo $url;exit;
-$data = file_get_contents($url);        
+$data = SunatEnvio::ticketBaja($empresa['modo'], $empresa['ruc'], $user_sec_usu, $user_sec_pass, $anulaciones['ticket'], $ruta_dominio);        
 $info = json_decode($data, TRUE);
 echo json_encode($info, JSON_UNESCAPED_UNICODE);

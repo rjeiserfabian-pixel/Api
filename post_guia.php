@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/libraries/guard.php';
+require_once __DIR__ . '/libraries/compat.php';
+require_once __DIR__ . '/libraries/sunat/SunatEnvio.php';
 require_once __DIR__ . '/libraries/errores.php';
 
 header('Access-Control-Allow-Origin: *');
@@ -108,7 +110,17 @@ firmar_xml($nombre_archivo . '.xml', $empresa['modo']);
 // La API de guias (GRE) de SUNAT NO tiene entorno beta: solo existe un servidor y lo que
 // se envia queda emitido de verdad. Por eso solo se envia con modo = 1 (produccion).
 // Con cualquier otro valor se genera y firma el XML, pero NO se envia.
-if ((string) $empresa['modo'] !== '1') {
+// modo 2 = servidor de pruebas de Nubefact (un tercero): solo con su RUC de prueba, para no enviarle datos reales
+$es_prueba_gre = (string) $empresa['modo'] === '2';
+if ($es_prueba_gre && $empresa['ruc'] !== SunatEnvio::GRE_PRUEBA_RUC) {
+    echo json_encode(array('data' => array(
+        'error'                       => 'true',
+        'respuesta_sunat_codigo'      => 'RUC_NO_PERMITIDO',
+        'respuesta_sunat_descripcion' => 'El modo 2 (servidor de pruebas) solo admite el RUC de prueba ' . SunatEnvio::GRE_PRUEBA_RUC . ' y datos ficticios.',
+    )), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+if ((string) $empresa['modo'] !== '1' && !$es_prueba_gre) {
     $base = carpeta_actual() . '/files/facturacion_electronica/GUIA/';
     echo json_encode(array('data' => array(
         'error'                       => 'false',
@@ -128,7 +140,7 @@ ws_sunat_guia($empresa, $nombre_archivo);
 function crear_xml($nombre, $empresa, $remitente, $destinatario, $guia, $transportista, $vehiculos, $conductores, $items, $documentos_relacionados, $evento) {
     $xml     = desarrollo_xml($empresa, $remitente, $destinatario, $guia, $transportista, $vehiculos, $conductores, $items, $documentos_relacionados, $evento);
     $archivo = fopen($nombre, 'w+');
-    fwrite($archivo, utf8_decode($xml));
+    fwrite($archivo, a_latin1($xml));
     fclose($archivo);
 }
 
@@ -159,17 +171,7 @@ function ws_sunat_guia($empresa, $nombre_archivo) {
     $client_id     = isset($empresa['gre_client_id'])     ? $empresa['gre_client_id']     : '';
     $client_secret = isset($empresa['gre_client_secret']) ? $empresa['gre_client_secret'] : '';
 
-    $url = $ruta_dominio . '/ws_sunat/index_guia.php'
-         . '?numero_documento=' . $nombre_archivo
-         . '&cod_2=' . $empresa['modo']
-         . '&cod_3=' . $empresa['ruc']
-         . '&cod_4=' . $user_sec_usu
-         . '&cod_5=' . $user_sec_pass
-         . '&cod_6=1'
-         . '&cod_9='  . urlencode($client_id)
-         . '&cod_10=' . urlencode($client_secret);
-
-    $data = file_get_contents($url);
+    $data = SunatEnvio::guia($nombre_archivo, $empresa['ruc'], $user_sec_usu, $user_sec_pass, $client_id, $client_secret, $ruta_dominio, $empresa['modo']);
     $info = json_decode($data);
 
     $jsondata = array('data' => $info);

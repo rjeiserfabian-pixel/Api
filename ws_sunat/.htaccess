@@ -1,0 +1,9 @@
+# Carpeta retirada: el envio a SUNAT vive ahora en libraries/sunat/ (no accesible por web).
+# Se deniega por si quedan archivos antiguos de depuracion.
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>

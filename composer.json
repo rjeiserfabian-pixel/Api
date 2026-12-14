@@ -1,0 +1,19 @@
+{
+    "name": "local/api-sunat",
+    "description": "API de facturacion electronica SUNAT",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=7.2",
+        "dompdf/dompdf": "^3.1",
+        "setasign/fpdf": "^1.8.6"
+    },
+    "scripts": {
+        "test": "@php docs/probar_todo.php"
+    },
+    "config": {
+        "audit": { "block-insecure": false },
+        "platform": { "php": "7.2.2" },
+        "sort-packages": true
+    }
+}

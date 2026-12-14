@@ -1,5 +1,8 @@
 <?php
 require_once __DIR__ . '/libraries/guard.php';
+require_once __DIR__ . '/libraries/compat.php';
+require_once __DIR__ . '/libraries/errores.php';
+require_once __DIR__ . '/libraries/sunat/SunatEnvio.php';
 header('Access-Control-Allow-Origin: *');
 header("HTTP/1.1");
 date_default_timezone_set("America/Lima");
@@ -38,10 +41,10 @@ $obj_variables_diversas_model = new variables_diversas_model();
 $ruta_dominio   = $obj_variables_diversas_model->carpeta_actual();
 $user_sec_usu = ($empresa['modo'] == 0) ? 'MODDATOS' : $empresa['usu_secundario_user'];
 $user_sec_pass = ($empresa['modo'] == 0) ? 'moddatos' : $empresa['usu_secundario_password'];        
-$ws = $ruta_dominio."/ws_sunat/index_resumen.php?numero_documento=".$nombre_archivo."&cod_1=".$empresa['modo']."&cod_2=".$empresa['ruc']."&cod_3=".$user_sec_usu."&cod_4=".$user_sec_pass;
+
 //echo $ws;exit;
 
-$data = file_get_contents($ws);
+$data = SunatEnvio::resumen($nombre_archivo, $empresa['modo'], $empresa['ruc'], $user_sec_usu, $user_sec_pass);
 echo json_encode(array('ticket' => $data), JSON_UNESCAPED_UNICODE);
 
 function desarrollo_xml_resumen($empresa, $resumen, $comprobantes){
@@ -63,7 +66,7 @@ function desarrollo_xml_resumen($empresa, $resumen, $comprobantes){
                             <cbc:ID>'.$empresa['ruc'].'</cbc:ID>
                         </cac:PartyIdentification>
                         <cac:PartyName>
-                            <cbc:Name><![CDATA['. utf8_decode($empresa['razon_social']).']]></cbc:Name>
+                            <cbc:Name><![CDATA['. a_latin1($empresa['razon_social']).']]></cbc:Name>
                         </cac:PartyName>
                     </cac:SignatoryParty>
                     <cac:DigitalSignatureAttachment>
@@ -77,7 +80,7 @@ function desarrollo_xml_resumen($empresa, $resumen, $comprobantes){
                     <cbc:AdditionalAccountID>6</cbc:AdditionalAccountID>
                     <cac:Party>
                         <cac:PartyLegalEntity>
-                            <cbc:RegistrationName><![CDATA['. utf8_decode($empresa['razon_social']).']]></cbc:RegistrationName>
+                            <cbc:RegistrationName><![CDATA['. a_latin1($empresa['razon_social']).']]></cbc:RegistrationName>
                         </cac:PartyLegalEntity>
                     </cac:Party>
                 </cac:AccountingSupplierParty>';

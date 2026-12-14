@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/libraries/guard.php';
 require_once __DIR__ . '/libraries/errores.php';
+require_once __DIR__ . '/libraries/sunat/SunatEnvio.php';
 
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
@@ -11,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
     exit(0);
 }
 
-require('ws_sunat/lib/pclzip.lib.php');
+require_once __DIR__ . '/libraries/pclzip/pclzip.lib.php';
 
 $datos = file_get_contents('php://input');
 $obj = json_decode($datos, true);
@@ -46,12 +47,22 @@ foreach (['ruc' => $ruc, 'usu_secundario_produccion_user' => $user_sol, 'usu_sec
     }
 }
 
-$access_token_response = obtenerTokenOAuth($client_id, $client_secret, $ruc, $user_sol, $pass_sol);
+// modo 2: el ticket se consulta en el servidor de pruebas, con sus credenciales publicas
+if (isset($empresa['modo']) && (string) $empresa['modo'] === '2') {
+    $ruc = SunatEnvio::GRE_PRUEBA_RUC;
+    $user_sol = SunatEnvio::GRE_PRUEBA_USUARIO;
+    $pass_sol = SunatEnvio::GRE_PRUEBA_CLAVE;
+    $client_id = SunatEnvio::GRE_PRUEBA_ID;
+    $client_secret = SunatEnvio::GRE_PRUEBA_SECRETO;
+}
+list($url_token, $url_envio) = SunatEnvio::urlsGre(isset($empresa['modo']) ? $empresa['modo'] : '1');
+
+$access_token_response = obtenerTokenOAuth($client_id, $client_secret, $ruc, $user_sol, $pass_sol, $url_token);
 if (is_array($access_token_response) && isset($access_token_response['error_oauth'])) {
     responderError('OAUTH_ERROR_HTTP_' . $access_token_response['http'], 'Error al obtener token OAuth: ' . $access_token_response['mensaje']);
 }
 
-$respuesta_sunat = consultarTicketGRE($num_ticket, $access_token_response);
+$respuesta_sunat = consultarTicketGRE($num_ticket, $access_token_response, $url_envio);
 $guardar = guardarCdrSiExiste($respuesta_sunat, $num_ticket, isset($obj['nombre_archivo']) ? $obj['nombre_archivo'] : '');
 
 $codigo = isset($respuesta_sunat['codRespuesta']) ? (string)$respuesta_sunat['codRespuesta'] : '';
@@ -72,6 +83,14 @@ if ($codigo === '0') {
 } elseif (isset($respuesta_sunat['message'])) {
     $estado = 'ERROR_REST';
     $descripcion = $respuesta_sunat['message'];
+}
+
+// el motivo del rechazo viene aparte (error.numError / error.desError)
+if ($codigo !== '0' && isset($respuesta_sunat['error']['desError'])) {
+    $descripcion = trim($descripcion . ' Motivo: ' . $respuesta_sunat['error']['desError']);
+}
+if (isset($empresa['modo']) && (string) $empresa['modo'] === '2') {
+    $descripcion = 'PRUEBA en servidor de Nubefact (sin validez ante SUNAT). ' . str_replace('SUNAT', 'el servidor', $descripcion);
 }
 
 echo json_encode([
@@ -98,8 +117,8 @@ function responderError($codigo, $descripcion) {
     exit;
 }
 
-function obtenerTokenOAuth($client_id, $client_secret, $ruc, $user_sol, $pass_sol) {
-    $token_url = "https://api-seguridad.sunat.gob.pe/v1/clientessol/{$client_id}/oauth2/token/";
+function obtenerTokenOAuth($client_id, $client_secret, $ruc, $user_sol, $pass_sol, $url_token) {
+    $token_url = sprintf($url_token, $client_id);
 
     $post_data = http_build_query([
         'grant_type' => 'password',
@@ -135,9 +154,9 @@ function obtenerTokenOAuth($client_id, $client_secret, $ruc, $user_sol, $pass_so
     return $data['access_token'];
 }
 
-function consultarTicketGRE($num_ticket, $access_token) {
+function consultarTicketGRE($num_ticket, $access_token, $url_envio) {
     $ticket = rawurlencode($num_ticket);
-    $url = "https://api-cpe.sunat.gob.pe/v1/contribuyente/gem/comprobantes/envios/{$ticket}";
+    $url = $url_envio . 'envios/' . $ticket;
 
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);

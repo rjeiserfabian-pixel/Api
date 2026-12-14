@@ -1,5 +1,8 @@
 <?php
 require_once __DIR__ . '/libraries/guard.php';
+require_once __DIR__ . '/libraries/compat.php';
+require_once __DIR__ . '/libraries/errores.php';
+require_once __DIR__ . '/libraries/sunat/SunatEnvio.php';
 header('Access-Control-Allow-Origin: *');
 header("HTTP/1.1");
 
@@ -50,7 +53,7 @@ ws_sunat($empresa, $nombre_archivo, $obj_variables_diversas_model);
 function crear_xml($nombre, $empresa, $reversion, $detalle, $obj_variables_diversas_model){
     $xml = desarrollo_xml($empresa, $reversion, $detalle, $obj_variables_diversas_model);
     $archivo = fopen($nombre, "w+");
-    fwrite($archivo, utf8_decode($xml));
+    fwrite($archivo, a_latin1($xml));
     fclose($archivo);
 }
 
@@ -89,7 +92,7 @@ function desarrollo_xml($empresa, $reversion, $detalle, $obj_variables_diversas_
                 <cbc:ID>'.$empresa['ruc'].'</cbc:ID>
             </cac:PartyIdentification>
             <cac:PartyName>
-                <cbc:Name><![CDATA['. utf8_decode($empresa['razon_social']).']]></cbc:Name>
+                <cbc:Name><![CDATA['. a_latin1($empresa['razon_social']).']]></cbc:Name>
             </cac:PartyName>
         </cac:SignatoryParty>
         <cac:DigitalSignatureAttachment>
@@ -103,7 +106,7 @@ function desarrollo_xml($empresa, $reversion, $detalle, $obj_variables_diversas_
         <cbc:AdditionalAccountID>6</cbc:AdditionalAccountID>
         <cac:Party>
             <cac:PartyLegalEntity>
-                <cbc:RegistrationName><![CDATA['. utf8_decode($empresa['razon_social']).']]></cbc:RegistrationName>
+                <cbc:RegistrationName><![CDATA['. a_latin1($empresa['razon_social']).']]></cbc:RegistrationName>
             </cac:PartyLegalEntity>
         </cac:Party>
     </cac:AccountingSupplierParty>';
@@ -159,8 +162,8 @@ function ws_sunat($empresa, $nombre_archivo, $obj_variables_diversas_model){
     $user_sec_usu   = ($empresa['modo'] == 1) ? $empresa['usu_secundario_produccion_user'] : 'MODDATOS';
     $user_sec_pass  = ($empresa['modo'] == 1) ? $empresa['usu_secundario_produccion_password'] : 'moddatos';
 
-    $url = $ruta_dominio."/ws_sunat/reversion_genera_ticket.php?numero_documento=".$nombre_archivo."&cod_1=1&cod_2=".$empresa['modo']."&cod_3=".$empresa['ruc']."&cod_4=".$user_sec_usu."&cod_5=".$user_sec_pass."&cod_6=1";
+    
     //echo $url;exit;
-    $data = file_get_contents($url);
+    $data = SunatEnvio::reversion($nombre_archivo, $empresa['modo'], $empresa['ruc'], $user_sec_usu, $user_sec_pass);
     echo json_encode(array('ticket' => $data), JSON_UNESCAPED_UNICODE);
 }

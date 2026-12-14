@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/libraries/guard.php';
+require_once __DIR__ . '/libraries/compat.php';
+require_once __DIR__ . '/libraries/sunat/SunatEnvio.php';
 require_once __DIR__ . '/libraries/errores.php';
 
 //echo "abc";exit;
@@ -83,7 +85,7 @@ if(($venta['tipo_documento_codigo'] == '01') || ($venta['tipo_documento_codigo']
 function crear_xml($nombre, $empresa, $cliente, $venta, $detalle, $cuotas, $guias_adjuntas, $obj_variables_diversas_model, $anticipos){
     $xml = desarrollo_xml($empresa, $cliente, $venta, $detalle, $cuotas, $guias_adjuntas, $obj_variables_diversas_model, $anticipos);
     $archivo = fopen($nombre, "w+");
-    fwrite($archivo, utf8_decode($xml));
+    fwrite($archivo, a_latin1($xml));
     fclose($archivo);
 }
 
@@ -660,13 +662,13 @@ function ws_sunat($empresa, $nombre_archivo, $obj_variables_diversas_model){
     $ruta_dominio   = $obj_variables_diversas_model->carpeta_actual();
     $user_sec_usu   = ($empresa['modo'] == 1) ? $empresa['usu_secundario_produccion_user'] : 'MODDATOS';
     $user_sec_pass  = ($empresa['modo'] == 1) ? $empresa['usu_secundario_produccion_password'] : 'moddatos';
-    $url = $ruta_dominio."/ws_sunat/index.php?numero_documento=".$nombre_archivo."&cod_1=1&cod_2=".$empresa['modo']."&cod_3=".$empresa['ruc']."&cod_4=".$user_sec_usu."&cod_5=".$user_sec_pass."&cod_6=1";
+    
     //echo $url;exit;
     
     //$respuesta = getFirma($nombre_archivo);
     //var_dump($respuesta);exit;
     
-    $data = file_get_contents($url);
+    $data = SunatEnvio::comprobante($nombre_archivo, $empresa['modo'], $empresa['ruc'], $user_sec_usu, $user_sec_pass, $ruta_dominio);
     $info = json_decode($data);
 
     $jsondata = array(
@@ -725,15 +727,15 @@ function crear_pdf($empresa, $cliente, $venta, $detalle, $nombre, $cuotas, $guia
     }
 
     $pdf->SetFont('Arial','',18);
-    $pdf->Cell(90,12,utf8_decode($tipo_documento." ELECTRÓNICA"), 0, 1, 'L');    
+    $pdf->Cell(90,12,a_latin1($tipo_documento." ELECTRÓNICA"), 0, 1, 'L');    
     $pdf->SetFont('Arial','',12);
     $pdf->Cell(74,5,"RUC: ".$empresa["ruc"],0,1,'L');
     $pdf->SetFont('Arial','B',10);
-    $pdf->Cell(74, 5, utf8_decode($empresa["razon_social"]), 0, 1, 'L');
+    $pdf->Cell(74, 5, a_latin1($empresa["razon_social"]), 0, 1, 'L');
     $pdf->SetFont('Arial','',10);
-    $pdf->MultiCell(74,5, utf8_decode($empresa["domicilio_fiscal"]));            
+    $pdf->MultiCell(74,5, a_latin1($empresa["domicilio_fiscal"]));            
     $forma_pago = ($venta['forma_pago_id'] == 1) ? 'contado' : 'crédito';
-    $pdf->Cell(74, 5, 'Forma de pago: '. utf8_decode($forma_pago), 0, 1, 'L');    
+    $pdf->Cell(74, 5, 'Forma de pago: '. a_latin1($forma_pago), 0, 1, 'L');    
 
     //    $pdf->SetFont('Arial','',9);
     //    $pdf->Cell(74, 6, $empresa["nombre_comercial"], 0, 1, 'C');
@@ -756,12 +758,12 @@ function crear_pdf($empresa, $cliente, $venta, $detalle, $nombre, $cuotas, $guia
     $pdf->SetFont('Arial','B',10);
     $pdf->Cell(14, 5, 'Cliente:',0,0,'L');
     $pdf->SetFont('Arial','',10);
-    $pdf->MultiCell(120,5, utf8_decode($cliente["razon_social_nombres"]));
-    $pdf->Cell(120, 5,utf8_decode($tipo_documento_cliente . ": ". $cliente['numero_documento']),0,1,'L');    
+    $pdf->MultiCell(120,5, a_latin1($cliente["razon_social_nombres"]));
+    $pdf->Cell(120, 5,a_latin1($tipo_documento_cliente . ": ". $cliente['numero_documento']),0,1,'L');    
     if(isset($cliente['cliente_direccion'])){
-        $pdf->Cell(120, 5,utf8_decode($cliente['cliente_direccion']),0,1,'L');
+        $pdf->Cell(120, 5,a_latin1($cliente['cliente_direccion']),0,1,'L');
     }
-    $pdf->Cell(120, 5,'Moneda: '. utf8_decode($array_moneda['moneda']), 0, 1, 'L');
+    $pdf->Cell(120, 5,'Moneda: '. a_latin1($array_moneda['moneda']), 0, 1, 'L');
     
     $pdf->SetY(50);
     $pdf->SetX(130);
@@ -778,7 +780,7 @@ function crear_pdf($empresa, $cliente, $venta, $detalle, $nombre, $cuotas, $guia
         $pdf->SetY(60);
         $pdf->SetX(130);
         $motivo = $obj_variables_diversas_model->tipo_nota_credito($venta['relacionado_motivo_codigo']);
-        $pdf->Cell(74,7,"Motivo:: ".utf8_decode($motivo), 0, 1, 'L');
+        $pdf->Cell(74,7,"Motivo:: ".a_latin1($motivo), 0, 1, 'L');
         $aumento += 10;
     }
     
@@ -824,7 +826,7 @@ function crear_pdf($empresa, $cliente, $venta, $detalle, $nombre, $cuotas, $guia
             $pdf->Row(Array(
                 $item['cantidad'],
                 $item['codigo_unidad'],
-                utf8_decode($item['producto']),
+                a_latin1($item['producto']),
                 number_format($item['precio_base'], 3, '.', '') ,
                 number_format(($item['cantidad']*($item['precio_base']*$impuesto)), 3)
             ));
@@ -843,7 +845,7 @@ function crear_pdf($empresa, $cliente, $venta, $detalle, $nombre, $cuotas, $guia
             $pdf->Row(Array(
                 $item['cantidad'],
                 $item['codigo_unidad'],
-                utf8_decode($item['producto']),
+                a_latin1($item['producto']),
                 number_format($item['precio_base'], 3, '.', '') ,
                 number_format($item['descuento_precio_base'], 3, '.', '') ,
                 number_format(($item['cantidad']*(($item['precio_base']-$descuento_item)*$impuesto)), 3)
@@ -906,7 +908,7 @@ function crear_pdf($empresa, $cliente, $venta, $detalle, $nombre, $cuotas, $guia
     
     if(isset($venta['detraccion_codigo']) && ($venta['detraccion_codigo'] != '')){
         $pdf->Cell(140,6,"",0,0,'R');
-        $pdf->Cell(25,6,utf8_decode("Detracción: "),0,0,'L');
+        $pdf->Cell(25,6,a_latin1("Detracción: "),0,0,'L');
         $pdf->Cell(25,6,$array_moneda['simbolo'] . " " . number_format($venta['detraccion_porcentaje'] * $total_a_pagar * (0.01),0).".00", 0,0,'R');
         $pdf->Ln(5);
         
@@ -918,7 +920,7 @@ function crear_pdf($empresa, $cliente, $venta, $detalle, $nombre, $cuotas, $guia
     
     if(isset($venta['percepcion_codigo']) && ($venta['percepcion_codigo'] != '')){
         $pdf->Cell(140,6,"",0,0,'R');
-        $pdf->Cell(25,6,utf8_decode("Percepción: "),0,0,'L');
+        $pdf->Cell(25,6,a_latin1("Percepción: "),0,0,'L');
         $pdf->Cell(25,6,$array_moneda['simbolo'] . " " . number_format($venta['percepcion_porcentaje'] * $total_a_pagar * (0.01),0).".00", 0,0,'R');
         $pdf->Ln(5);
         
@@ -930,7 +932,7 @@ function crear_pdf($empresa, $cliente, $venta, $detalle, $nombre, $cuotas, $guia
 
     if(isset($venta['retencion_porcentaje'])){
         $pdf->Cell(140,6,"",0,0,'R');
-        $pdf->Cell(25,6,utf8_decode("Retención: "),0,0,'L');
+        $pdf->Cell(25,6,a_latin1("Retención: "),0,0,'L');
         $pdf->Cell(25,6,$array_moneda['simbolo'] . " " . number_format($venta['retencion_porcentaje'] * $total_a_pagar * (0.01),0).".00", 0,0,'R');
         $pdf->Ln(5);
         
@@ -940,12 +942,12 @@ function crear_pdf($empresa, $cliente, $venta, $detalle, $nombre, $cuotas, $guia
         $pdf->Ln(5);
     }
     
-    $pdf->MultiCell(0,5, utf8_decode($totalLetras));
+    $pdf->MultiCell(0,5, a_latin1($totalLetras));
     
     $pdf->Ln(85);
     if(isset($empresa['cuenta_detraccion']) && ($empresa['cuenta_detraccion'] != '')){
         $pdf->SetFont('Arial', 'B', 11);
-        $pdf->Cell(38, 6, utf8_decode("Cuenta Detracción: "), 0, 0, 'L');
+        $pdf->Cell(38, 6, a_latin1("Cuenta Detracción: "), 0, 0, 'L');
         $pdf->SetFont('Arial', '', 11);
         $pdf->Cell(20, 6, $empresa['cuenta_detraccion'], 0, 1, 'L');
     }
@@ -953,7 +955,7 @@ function crear_pdf($empresa, $cliente, $venta, $detalle, $nombre, $cuotas, $guia
     $pdf->Ln(1);
     
     if(isset($venta['nota'])){
-        $pdf->MultiCell(0,10, utf8_decode($venta['nota']));
+        $pdf->MultiCell(0,10, a_latin1($venta['nota']));
     }
 
     if(($cuotas != array()) && (count($cuotas) > 0)){
@@ -991,7 +993,7 @@ function crear_pdf($empresa, $cliente, $venta, $detalle, $nombre, $cuotas, $guia
         $pdf->SetY(185 + $aumento);
         $pdf->SetX(140);
         $pdf->SetFont('Arial','B',10);
-        $pdf->Cell(74, 7, utf8_decode("Guias de Remisión:"), 0, 0, 'L');    
+        $pdf->Cell(74, 7, a_latin1("Guias de Remisión:"), 0, 0, 'L');    
         $pdf->Ln(2);
 
         $pdf->SetFont('Arial','',10);
