@@ -9,6 +9,9 @@ sed -i "s/<VirtualHost \*:[0-9]*>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-a
 # La API llama a su propio motor por HTTP: debe usar el mismo puerto
 export API_INTERNAL_URL="${API_INTERNAL_URL:-http://127.0.0.1:${PORT}}"
 
+# Render termina el HTTPS delante de Apache: confiar en X-Forwarded-Proto (cookies seguras y enlaces https)
+export PORTAL_PROXY_CONFIABLE="${PORTAL_PROXY_CONFIABLE:-1}"
+
 # Carpetas de trabajo (el contenido se pierde al reiniciar en el plan gratis de Render)
 mkdir -p storage logs
 for d in XML FIRMA CDR PDF PDF_TICKET BAJA GUIA RESUMEN REVERSION RETENCION; do
