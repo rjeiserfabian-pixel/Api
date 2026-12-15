@@ -1,0 +1,13 @@
+.git
+.gitignore
+.vscode
+.idea
+.env
+.env.*
+!.env.example
+storage/*
+logs/*
+files/facturacion_electronica/*
+docs/pruebas
+postman
+*.log
