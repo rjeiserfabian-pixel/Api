@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title><?= h(isset($titulo) ? $titulo : 'Operador') ?> · <?= $_vista === 'login' ? 'NEXOFACT' : 'Operador API SUNAT' ?></title>
-<?php $accesoCarpeta = rtrim(str_replace('\\', '/', dirname(Vista::$base)), '/') . '/portal/assets/acceso'; ?>
+<?php $raizApp = rtrim(str_replace('\\', '/', dirname(Vista::$base)), '/'); $accesoCarpeta = $raizApp . '/portal/assets/acceso'; ?>
 <?php if ($_vista === 'login'): // pantalla de acceso: diseno propio, sin los estilos del panel ?>
 <link rel="stylesheet" href="<?= h($accesoCarpeta . '/acceso.css') ?>">
 </head>
@@ -15,9 +15,9 @@
 </body>
 </html>
 <?php return; endif; ?>
-<link rel="stylesheet" href="<?= h(dirname(Vista::$base) . '/portal/assets/portal.css') ?>">
+<link rel="stylesheet" href="<?= h($raizApp . '/portal/assets/portal.css') ?>">
 <link rel="stylesheet" href="<?= h(Vista::url('/assets/operador.css')) ?>">
-<link rel="stylesheet" href="<?= h(dirname(Vista::$base) . '/portal/assets/panel.css') ?>">
+<link rel="stylesheet" href="<?= h($raizApp . '/portal/assets/panel.css') ?>">
 </head>
 <body class="modo-operador">
 <?php if ($_menu):
@@ -50,8 +50,8 @@ endif; ?>
       <?php endif; ?>
       <?= $contenido ?>
 <?php if ($_menu) { include __DIR__ . '/../../portal/views/_marco_fin.php'; } ?>
-<script src="<?= h(dirname(Vista::$base) . '/portal/assets/portal.js') ?>" defer></script>
+<script src="<?= h($raizApp . '/portal/assets/portal.js') ?>" defer></script>
 <script src="<?= h(Vista::url('/assets/operador.js')) ?>" defer></script>
-<script src="<?= h(dirname(Vista::$base) . '/portal/assets/panel.js') ?>" defer></script>
+<script src="<?= h($raizApp . '/portal/assets/panel.js') ?>" defer></script>
 </body>
 </html>
