@@ -15,9 +15,9 @@
 </body>
 </html>
 <?php return; endif; ?>
-<link rel="stylesheet" href="<?= h($raizApp . '/portal/assets/portal.css') ?>">
-<link rel="stylesheet" href="<?= h(Vista::url('/assets/operador.css')) ?>">
-<link rel="stylesheet" href="<?= h($raizApp . '/portal/assets/panel.css') ?>">
+<link rel="stylesheet" href="<?= h($raizApp . '/portal/assets/portal.css') ?>?v=<?= (int) @filemtime(dirname(__DIR__, 2) . '/portal/assets/portal.css') ?>">
+<link rel="stylesheet" href="<?= h(Vista::url('/assets/operador.css')) ?>?v=<?= (int) @filemtime(dirname(__DIR__, 2) . '/operador/assets/operador.css') ?>">
+<link rel="stylesheet" href="<?= h($raizApp . '/portal/assets/panel.css') ?>?v=<?= (int) @filemtime(dirname(__DIR__, 2) . '/portal/assets/panel.css') ?>">
 </head>
 <body class="modo-operador">
 <?php if ($_menu):
@@ -50,8 +50,8 @@ endif; ?>
       <?php endif; ?>
       <?= $contenido ?>
 <?php if ($_menu) { include __DIR__ . '/../../portal/views/_marco_fin.php'; } ?>
-<script src="<?= h($raizApp . '/portal/assets/portal.js') ?>" defer></script>
-<script src="<?= h(Vista::url('/assets/operador.js')) ?>" defer></script>
-<script src="<?= h($raizApp . '/portal/assets/panel.js') ?>" defer></script>
+<script src="<?= h($raizApp . '/portal/assets/portal.js') ?>?v=<?= (int) @filemtime(dirname(__DIR__, 2) . '/portal/assets/portal.js') ?>" defer></script>
+<script src="<?= h(Vista::url('/assets/operador.js')) ?>?v=<?= (int) @filemtime(dirname(__DIR__, 2) . '/operador/assets/operador.js') ?>" defer></script>
+<script src="<?= h($raizApp . '/portal/assets/panel.js') ?>?v=<?= (int) @filemtime(dirname(__DIR__, 2) . '/portal/assets/panel.js') ?>" defer></script>
 </body>
 </html>

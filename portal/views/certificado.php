@@ -19,8 +19,8 @@
   <form method="post" action="<?= h(Vista::url('/certificado/subir')) ?>" enctype="multipart/form-data">
     <input type="hidden" name="_csrf" value="<?= h($csrf) ?>"><input type="hidden" name="modo" value="pfx">
     <label for="pfx">Archivo del certificado (.pfx)</label><input id="pfx" type="file" name="pfx" accept=".pfx,.p12" required>
-    <label for="pfxpass">Contraseña del archivo .pfx</label><input id="pfxpass" type="password" name="clave_pfx" required autocomplete="off" maxlength="200">
-    <label for="ca1">Su contraseña del portal (por seguridad)</label><input id="ca1" type="password" name="clave_actual" required autocomplete="current-password" maxlength="128">
+    <label for="pfxpass">Contraseña del archivo .pfx</label><input placeholder="Contraseña del archivo .pfx" id="pfxpass" type="password" name="clave_pfx" required autocomplete="off" maxlength="200">
+    <label for="ca1">Su contraseña del portal (por seguridad)</label><input placeholder="Su contraseña" id="ca1" type="password" name="clave_actual" required autocomplete="current-password" maxlength="128">
     <p><button type="submit">Guardar certificado</button></p>
   </form>
 </div>
@@ -30,8 +30,8 @@
     <input type="hidden" name="_csrf" value="<?= h($csrf) ?>"><input type="hidden" name="modo" value="pem">
     <label for="pc">Certificado (.pem / .crt)</label><input id="pc" type="file" name="cert" accept=".pem,.crt,.cer" required>
     <label for="pk">Llave privada (.pem / .key)</label><input id="pk" type="file" name="llave" accept=".pem,.key" required>
-    <label for="pkp">Contraseña de la llave (solo si la tiene)</label><input id="pkp" type="password" name="clave_llave" autocomplete="off" maxlength="200">
-    <label for="ca2">Su contraseña del portal (por seguridad)</label><input id="ca2" type="password" name="clave_actual" required autocomplete="current-password" maxlength="128">
+    <label for="pkp">Contraseña de la llave (solo si la tiene)</label><input placeholder="Solo si la llave tiene contraseña" id="pkp" type="password" name="clave_llave" autocomplete="off" maxlength="200">
+    <label for="ca2">Su contraseña del portal (por seguridad)</label><input placeholder="Su contraseña" id="ca2" type="password" name="clave_actual" required autocomplete="current-password" maxlength="128">
     <p><button type="submit">Guardar certificado</button></p>
   </form>
 </div>

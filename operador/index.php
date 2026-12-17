@@ -342,6 +342,46 @@ if (preg_match('#^/empresas/(\d{1,9})/estado$#', $ruta, $m) && $metodo === 'POST
     Sesion::flash('ok', $act ? 'Empresa activada.' : 'Empresa desactivada: su API y su portal dejaron de funcionar de inmediato.');
     ir('/empresas/' . $e['id']);
 }
+if (preg_match('#^/empresas/(\d{1,9})/datos$#', $ruta, $m) && $metodo === 'POST') {
+    $e = empresaPorId($m[1]);
+    if (!$e) {
+        terminar(404, 'No encontrada', 'No existe esa empresa.');
+    }
+    confirmarOVolver('/empresas/' . $e['id']);
+    $f = array();
+    foreach (array('ruc' => 11, 'razon' => 150, 'nombre' => 150, 'direccion' => 200, 'ubigeo' => 6, 'dep' => 50, 'prov' => 50, 'dist' => 50) as $c => $max) {
+        $f[$c] = textoPost($c, $max);
+    }
+    $volver = function ($msg) use ($e) {
+        Sesion::flash('error', $msg);
+        ir('/empresas/' . $e['id']);
+    };
+    foreach ($f as $c => $val) {
+        if ($val === false) {
+            $volver('Hay un dato demasiado largo o con caracteres no permitidos (' . $c . ').');
+        }
+    }
+    if (!preg_match('/^\d{11}$/', $f['ruc'])) {
+        $volver('El RUC debe tener 11 dígitos.');
+    }
+    if (!preg_match('/^\d{6}$/', $f['ubigeo'])) {
+        $volver('El ubigeo debe tener 6 dígitos.');
+    }
+    foreach (array('razon', 'direccion', 'dep', 'prov', 'dist') as $c) {
+        if ($f[$c] === '') {
+            $volver('Complete todos los datos obligatorios de la empresa.');
+        }
+    }
+    $otra = Db::uno('SELECT id FROM empresas WHERE ruc = ? AND id <> ?', array($f['ruc'], $e['id']));
+    if ($otra) {
+        $volver('Ya existe otra empresa con ese RUC.');
+    }
+    Db::ejecutar('UPDATE empresas SET ruc = ?, razon_social = ?, nombre_comercial = ?, domicilio_fiscal = ?, ubigeo = ?, departamento = ?, provincia = ?, distrito = ? WHERE id = ?',
+        array($f['ruc'], $f['razon'], $f['nombre'] !== '' ? $f['nombre'] : $f['razon'], $f['direccion'], $f['ubigeo'], $f['dep'], $f['prov'], $f['dist'], $e['id']));
+    auditar($e['id'], 'empresa_datos_editados', ($f['ruc'] !== $e['ruc'] ? $e['ruc'] . ' -> ' . $f['ruc'] . '; ' : '') . $f['razon']);
+    Sesion::flash('ok', 'Datos de la empresa actualizados.');
+    ir('/empresas/' . $e['id']);
+}
 if (preg_match('#^/empresas/(\d{1,9})/usuario$#', $ruta, $m) && $metodo === 'POST') {
     $e = empresaPorId($m[1]);
     if (!$e) {

@@ -12,8 +12,8 @@
         <option value="<?= h($e) ?>" <?= $f['estado'] === $e ? 'selected' : '' ?>><?= h($e) ?></option>
       <?php endforeach; ?>
     </select></div>
-  <div><label for="f-serie">Serie</label><input id="f-serie" type="text" name="serie" value="<?= h($f['serie']) ?>" maxlength="16"></div>
-  <div><label for="f-numero">Número</label><input id="f-numero" type="text" name="numero" value="<?= h($f['numero']) ?>" maxlength="8"></div>
+  <div><label for="f-serie">Serie</label><input placeholder="Ej. F001" id="f-serie" type="text" name="serie" value="<?= h($f['serie']) ?>" maxlength="16"></div>
+  <div><label for="f-numero">Número</label><input placeholder="Ej. 123" id="f-numero" type="text" name="numero" value="<?= h($f['numero']) ?>" maxlength="8"></div>
   <div><button type="submit">Filtrar</button> <a class="boton suave" href="<?= h(Vista::url('/documentos')) ?>">Limpiar</a></div>
 </form>
 <div class="tabla-scroll">

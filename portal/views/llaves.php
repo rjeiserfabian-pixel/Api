@@ -38,7 +38,7 @@
     <label for="ent">Entorno</label>
     <select id="ent" name="entorno"><option value="test">Pruebas (beta de SUNAT)</option><option value="live">Producción (documentos reales)</option></select>
     <label for="ca">Su contraseña (por seguridad)</label>
-    <input id="ca" type="password" name="clave_actual" required autocomplete="current-password" maxlength="128">
+    <input placeholder="Su contraseña" id="ca" type="password" name="clave_actual" required autocomplete="current-password" maxlength="128">
     <p><button type="submit">Crear llave</button></p>
     <p class="ayuda">La llave completa se muestra una sola vez. Máximo <?= (int) $maximo ?> llaves activas por entorno.</p>
   </form>

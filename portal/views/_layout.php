@@ -15,8 +15,8 @@
 </body>
 </html>
 <?php return; endif; ?>
-<link rel="stylesheet" href="<?= h(Vista::url('/assets/portal.css')) ?>">
-<link rel="stylesheet" href="<?= h(Vista::url('/assets/panel.css')) ?>">
+<link rel="stylesheet" href="<?= h(Vista::url('/assets/portal.css')) ?>?v=<?= (int) @filemtime(dirname(__DIR__, 2) . '/portal/assets/portal.css') ?>">
+<link rel="stylesheet" href="<?= h(Vista::url('/assets/panel.css')) ?>?v=<?= (int) @filemtime(dirname(__DIR__, 2) . '/portal/assets/panel.css') ?>">
 </head>
 <body>
 <?php if ($_menu):
@@ -49,7 +49,7 @@
       <?php endif; ?>
       <?= $contenido ?>
 <?php if ($_menu) { include __DIR__ . '/_marco_fin.php'; } ?>
-<script src="<?= h(Vista::url('/assets/portal.js')) ?>" defer></script>
-<script src="<?= h(Vista::url('/assets/panel.js')) ?>" defer></script>
+<script src="<?= h(Vista::url('/assets/portal.js')) ?>?v=<?= (int) @filemtime(dirname(__DIR__, 2) . '/portal/assets/portal.js') ?>" defer></script>
+<script src="<?= h(Vista::url('/assets/panel.js')) ?>?v=<?= (int) @filemtime(dirname(__DIR__, 2) . '/portal/assets/panel.js') ?>" defer></script>
 </body>
 </html>

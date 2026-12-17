@@ -17,7 +17,7 @@
     <input type="hidden" name="_csrf" value="<?= h($csrf) ?>">
     <input type="hidden" name="activa" value="<?= $verifPublica ? '0' : '1' ?>">
     <label for="vc">Su contraseña (por seguridad)</label>
-    <input id="vc" type="password" name="clave_actual" required autocomplete="current-password" maxlength="128">
+    <input placeholder="Su contraseña" id="vc" type="password" name="clave_actual" required autocomplete="current-password" maxlength="128">
     <p><button class="<?= $verifPublica ? 'suave' : '' ?>" type="submit"><?= $verifPublica ? 'Desactivar verificación pública' : 'Activar verificación pública' ?></button></p>
   </form>
   <?php else: ?><p class="ayuda">Solo un administrador de su empresa puede cambiarlo.</p><?php endif; ?>
@@ -26,10 +26,10 @@
 <div class="tarjeta">
   <form method="post" action="<?= h(Vista::url('/cuenta/clave')) ?>">
     <input type="hidden" name="_csrf" value="<?= h($csrf) ?>">
-    <label for="a">Contraseña actual</label><input id="a" type="password" name="clave_actual" required autocomplete="current-password" maxlength="128">
-    <label for="n">Contraseña nueva</label><input id="n" type="password" name="clave_nueva" required autocomplete="new-password" maxlength="128">
+    <label for="a">Contraseña actual</label><input placeholder="Su contraseña" id="a" type="password" name="clave_actual" required autocomplete="current-password" maxlength="128">
+    <label for="n">Contraseña nueva</label><input placeholder="Contraseña nueva" id="n" type="password" name="clave_nueva" required autocomplete="new-password" maxlength="128">
     <div class="ayuda">Al menos 10 caracteres y dos tipos de caracteres (minúsculas, mayúsculas, números o símbolos). No use su correo ni claves comunes.</div>
-    <label for="r">Repita la nueva</label><input id="r" type="password" name="clave_repetida" required autocomplete="new-password" maxlength="128">
+    <label for="r">Repita la nueva</label><input placeholder="Repita la contraseña nueva" id="r" type="password" name="clave_repetida" required autocomplete="new-password" maxlength="128">
     <p><button type="submit">Cambiar contraseña</button></p>
   </form>
 </div>

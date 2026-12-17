@@ -37,7 +37,7 @@ foreach ($marco['avisos'] as $a) {
       <button type="button" class="boton-icono" data-menu aria-controls="lateral" aria-label="Mostrar u ocultar el menú"><?= icono('menu') ?></button>
       <form class="buscador" method="get" action="<?= h(Vista::url($marco['buscar'][0])) ?>" role="search">
         <?= icono('lupa') ?>
-        <input type="search" name="<?= h($marco['buscar'][1]) ?>" placeholder="<?= h($marco['buscar'][2]) ?>" aria-label="<?= h($marco['buscar'][2]) ?>" maxlength="60">
+        <input type="search" name="<?= h($marco['buscar'][1]) ?>" placeholder="<?= h($marco['buscar'][2]) ?>" aria-label="<?= h($marco['buscar'][2]) ?>" maxlength="60" data-filtrar autocomplete="off">
       </form>
       <div class="barra-acciones">
         <?= $marco['extra'] ?>

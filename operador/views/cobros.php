@@ -25,13 +25,13 @@
       $cls = array('activa' => 'ok', 'prueba' => 'info', 'gracia' => 'espera', 'vencida' => 'mal');
   ?>
     <tr>
-      <td><a href="<?= h(Vista::url('/empresas/' . (int) $s['empresa_id'])) ?>"><?= h($s['ruc']) ?> · <?= h($s['razon_social']) ?></a><?= (int) $s['empresa_activa'] === 1 ? '' : ' <span class="badge mal">desactivada</span>' ?></td>
+      <td><a class="fila-empresa" href="<?= h(Vista::url('/empresas/' . (int) $s['empresa_id'])) ?>"><span class="chip-ruc"><?= h($s['ruc']) ?></span><span class="chip-empresa"><?= h($s['razon_social']) ?></span></a><?= (int) $s['empresa_activa'] === 1 ? '' : ' <span class="badge mal">desactivada</span>' ?></td>
       <td><?= h($s['plan']) ?></td>
       <td><?= h($s['periodo']) ?></td>
       <td><span class="badge <?= h(isset($cls[$s['estado']]) ? $cls[$s['estado']] : 'info') ?>"><?= h($s['estado']) ?></span></td>
       <td class="mono"><?= h(substr($s['vence'], 0, 10)) ?><?= $s['estado'] === 'gracia' ? '<br><span class="ayuda">gracia hasta ' . h(substr($s['gracia_hasta'], 0, 10)) . '</span>' : '' ?></td>
       <td><?= in_array($s['estado'], array('activa', 'prueba'), true) ? h($dias . ' d') : '—' ?></td>
-      <td><a href="<?= h(Vista::url('/empresas/' . (int) $s['empresa_id'])) ?>">Registrar pago</a></td>
+      <td><a class="suave chico" href="<?= h(Vista::url('/empresas/' . (int) $s['empresa_id'])) ?>">+ Registrar pago</a></td>
     </tr>
   <?php endforeach; ?>
   <?php if (!$subs): ?><tr><td colspan="7" class="ayuda">No hay suscripciones<?= $estado !== '' ? ' en este estado' : ' todavía' ?>.</td></tr><?php endif; ?>

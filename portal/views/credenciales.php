@@ -13,11 +13,11 @@
   <form method="post" action="<?= h(Vista::url('/credenciales/guardar')) ?>" autocomplete="off">
     <input type="hidden" name="_csrf" value="<?= h($csrf) ?>">
     <p class="ayuda">Complete solo lo que quiera cambiar; lo que deje en blanco se conserva.</p>
-    <label for="su">Usuario SOL</label><input id="su" type="text" name="sol_usuario" maxlength="30" autocomplete="off">
-    <label for="sc">Clave SOL</label><input id="sc" type="password" name="sol_clave" maxlength="100" autocomplete="new-password">
-    <label for="gi">GRE: client_id</label><input id="gi" type="text" name="gre_client_id" maxlength="80" autocomplete="off">
-    <label for="gs">GRE: client_secret</label><input id="gs" type="password" name="gre_client_secret" maxlength="200" autocomplete="new-password">
-    <label for="ca">Su contraseña del portal (por seguridad)</label><input id="ca" type="password" name="clave_actual" required autocomplete="current-password" maxlength="128">
+    <label for="su">Usuario SOL</label><input placeholder="Ej. USUARIOSOL" id="su" type="text" name="sol_usuario" maxlength="30" autocomplete="off">
+    <label for="sc">Clave SOL</label><input placeholder="Clave SOL" id="sc" type="password" name="sol_clave" maxlength="100" autocomplete="new-password">
+    <label for="gi">GRE: client_id</label><input placeholder="client_id entregado por SUNAT" id="gi" type="text" name="gre_client_id" maxlength="80" autocomplete="off">
+    <label for="gs">GRE: client_secret</label><input placeholder="client_secret entregado por SUNAT" id="gs" type="password" name="gre_client_secret" maxlength="200" autocomplete="new-password">
+    <label for="ca">Su contraseña del portal (por seguridad)</label><input placeholder="Su contraseña" id="ca" type="password" name="clave_actual" required autocomplete="current-password" maxlength="128">
     <p><button type="submit">Guardar</button></p>
   </form>
 </div>
