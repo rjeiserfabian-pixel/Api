@@ -22,7 +22,7 @@
 <body class="modo-operador">
 <?php if ($_menu):
     $menu = array('resumen' => array('/', 'Resumen', 'inicio'), 'empresas' => array('/empresas', 'Empresas', 'empresa'), 'solicitudes' => array('/solicitudes', 'Solicitudes de plan', 'solicitud', $nSolicitudes),
-        'cobros' => array('/cobros', 'Cobros', 'cobro', $nCobros), 'contactos' => array('/contactos', 'Contactos del sitio', 'contacto', $nContactos), 'planes' => array('/planes', 'Planes', 'plan'),
+        'cobros' => array('/cobros', 'Cobros', 'cobro', $nCobros), 'contactos' => array('/contactos', 'Contactos del sitio', 'contacto', $nContactos), 'planes' => array('/planes', 'Planes', 'plan'), 'tipo_cambio' => array('/tipo-cambio', 'Tipo de cambio', 'grafico'),
         'ajustes' => array('/ajustes', 'Ajustes', 'ajustes'), 'usuarios' => array('/usuarios', 'Usuarios', 'usuarios'), 'actividad' => array('/actividad', 'Actividad', 'actividad'), 'cuenta' => array('/cuenta', 'Mi cuenta', 'cuenta'));
     $wc = array('activo' => 'ok', 'demorado' => 'espera', 'detenido' => 'mal', 'nunca' => 'mal');
     $wt = array('activo' => 'Worker activo', 'demorado' => 'Worker lento', 'detenido' => 'Worker DETENIDO', 'nunca' => 'Worker sin iniciar');

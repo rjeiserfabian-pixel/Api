@@ -25,6 +25,8 @@
  *   php bin/admin.php operador:crear --email=usted@correo.com --nombre="Su nombre"   # cuenta para el panel /operador/ (clave TEMPORAL); operador:listar | operador:reset --email=...
  *   php bin/admin.php verificacion:reindexar            # guarda fecha y total de documentos antiguos (para la consulta publica con datos)
  *   php bin/admin.php verificacion:enlace --ruc=... --tipo=01 --serie=F001 --numero=150 [--entorno=test]   # enlace/QR de verificacion de un documento
+ *   php bin/admin.php tipo-cambio:cargar --desde=2024-01-01 [--hasta=2026-12-17]   # descarga el historial del tipo de cambio USD/PEN (BCRP) a la base
+ *   php bin/admin.php tipo-cambio:ver [--fecha=2026-12-17]                          # muestra el valor de una fecha (por defecto hoy) y el estado de la descarga
  *   php bin/admin.php db:copiar --dsn="pgsql:host=127.0.0.1;port=5432;dbname=api_sunat" --user=... --pass=...
  *        Copia TODOS los datos de la base actual (la de DB_DSN o SQLite) a otra base VACIA (ej. PostgreSQL).
  *        No modifica el origen. Despues, cambie DB_DSN/DB_USER/DB_PASS en .env para usar la nueva base.
@@ -41,6 +43,7 @@ foreach (array('Respuesta', 'Db', 'Crypto', 'Auth', 'Series', 'Planes') as $c) {
 require_once $raiz . '/portal/src/Usuarios.php';
 require_once $raiz . '/operador/src/Operadores.php';
 require_once $raiz . '/v1/src/Verificacion.php';
+require_once $raiz . '/v1/src/TipoCambio.php';
 date_default_timezone_set('America/Lima');
 
 function salir($msg, $codigo = 1)
@@ -231,7 +234,7 @@ switch ($cmd) {
 
     case 'db:copiar':
         exigir($o, array('dsn'));
-        $tablas = array('planes', 'empresas', 'api_keys', 'certificados', 'series', 'documentos', 'uso', 'webhooks', 'eventos', 'entregas', 'usuarios_portal', 'auditoria', 'operadores', 'solicitudes_plan', 'contactos', 'ajustes', 'suscripciones', 'pagos', 'pdf_config'); // (limites es transitoria: no se copia)
+        $tablas = array('planes', 'empresas', 'api_keys', 'certificados', 'series', 'documentos', 'uso', 'webhooks', 'eventos', 'entregas', 'usuarios_portal', 'auditoria', 'operadores', 'solicitudes_plan', 'contactos', 'ajustes', 'suscripciones', 'pagos', 'pdf_config', 'tipo_cambio', 'tipo_cambio_cambios'); // (limites es transitoria: no se copia)
         $origen = Db::pdo();
         $motorOrigen = $origen->getAttribute(PDO::ATTR_DRIVER_NAME);
         Db::asegurarEsquema();
@@ -492,6 +495,30 @@ switch ($cmd) {
         echo 'Enlace de verificacion (' . ($ent === 'live' ? 'produccion' : 'pruebas') . '):' . PHP_EOL . '  ' . Verificacion::url($slug) . PHP_EOL . 'Imagen QR:' . PHP_EOL . '  ' . Verificacion::urlQr($slug) . PHP_EOL;
         break;
 
+    case 'tipo-cambio:cargar':
+        exigir($o, array('desde'));
+        $hasta = isset($o['hasta']) ? $o['hasta'] : date('Y-m-d');
+        if (!TipoCambio::fechaValida($o['desde']) || !TipoCambio::fechaValida($hasta) || $o['desde'] > $hasta || $o['desde'] < TipoCambio::DESDE_MINIMO) {
+            salir('Fechas no validas: use AAAA-MM-DD, desde <= hasta y desde 2000 en adelante.');
+        }
+        Db::asegurarEsquema();
+        try {
+            $r = TipoCambio::sincronizar($o['desde'], $hasta);
+        } catch (RuntimeException $x) {
+            salir('No se pudo descargar: ' . $x->getMessage());
+        }
+        echo "Listo: {$r['nuevas']} fechas nuevas, {$r['actualizadas']} corregidas, {$r['manuales']} manuales conservadas." . PHP_EOL;
+        break;
+
+    case 'tipo-cambio:ver':
+        Db::asegurarEsquema();
+        $f = isset($o['fecha']) ? $o['fecha'] : date('Y-m-d');
+        $fila = TipoCambio::fechaValida($f) ? TipoCambio::obtener($f) : null;
+        echo $fila ? "$f  compra " . TipoCambio::texto($fila['compra']) . '  venta ' . TipoCambio::texto($fila['venta']) . '  (' . $fila['fuente'] . ', cierre SBS ' . ($fila['cierre_sbs'] ?: '-') . ')' . PHP_EOL : "$f  sin valor guardado" . PHP_EOL;
+        $e = TipoCambio::estado();
+        echo 'Fechas guardadas: ' . $e['total'] . '. Ultima descarga correcta: ' . ($e['ultima_descarga'] ?: 'nunca') . ($e['error'] ? '. Ultimo error: ' . $e['error'] : '') . PHP_EOL;
+        break;
+
     case 'serie:crear':
         exigir($o, array('ruc', 'entorno', 'tipo', 'serie'));
         if (!in_array($o['entorno'], array('test', 'live'), true)) {
@@ -540,6 +567,6 @@ switch ($cmd) {
         break;
 
     default:
-        echo "Comandos: init | empresa:crear | empresa:actualizar | empresa:listar | key:crear | key:listar | key:revocar | cert:subir | cert:ver | serie:crear | serie:listar | db:copiar | plan:sembrar | plan:crear | plan:listar | empresa:plan | uso:ver | verificacion:reindexar | verificacion:enlace | operador:crear | operador:listar | operador:reset | usuario:crear | usuario:listar | usuario:reset | usuario:activar | usuario:desactivar" . PHP_EOL
+        echo "Comandos: init | empresa:crear | empresa:actualizar | empresa:listar | key:crear | key:listar | key:revocar | cert:subir | cert:ver | serie:crear | serie:listar | db:copiar | plan:sembrar | plan:crear | plan:listar | empresa:plan | uso:ver | verificacion:reindexar | verificacion:enlace | tipo-cambio:cargar | tipo-cambio:ver | operador:crear | operador:listar | operador:reset | usuario:crear | usuario:listar | usuario:reset | usuario:activar | usuario:desactivar" . PHP_EOL
             . "Vea el encabezado de bin/admin.php para las opciones." . PHP_EOL;
 }

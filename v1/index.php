@@ -18,10 +18,13 @@
  *   GET  /v1/documentos[?tipo=&estado=&serie=&limit=&offset=]
  *   GET|POST /v1/webhooks, DELETE /v1/webhooks/{id}, POST /v1/webhooks/{id}/probar, GET /v1/webhooks/{id}/entregas, POST .../entregas/{id}/reenviar
  *   GET  /v1/documentos/{id}
+ *   GET  /v1/tipo-cambio[?fecha=AAAA-MM-DD&provisional=true]   tipo de cambio USD/PEN (compra y venta) de una fecha; tambien /tipo-cambio/{fecha}
+ *   GET  /v1/tipo-cambio/rango?desde=&hasta=                   historial (maximo 366 dias)
+ *   GET  /v1/tipo-cambio/convertir?monto=&de=USD&a=PEN[&tipo=venta&fecha=]
  */
 require_once __DIR__ . '/../libraries/env.php';
 require_once __DIR__ . '/../libraries/errores.php';
-foreach (array('Respuesta', 'Db', 'Crypto', 'Auth', 'Validador', 'Motor', 'Series', 'Planes', 'Documentos') as $c) {
+foreach (array('Respuesta', 'Db', 'Crypto', 'Auth', 'Validador', 'Motor', 'Series', 'Planes', 'Documentos', 'TipoCambio') as $c) {
     require_once __DIR__ . '/src/' . $c . '.php';
 }
 date_default_timezone_set('America/Lima');
@@ -97,6 +100,7 @@ $permitidos = array(    '/me' => 'GET', '/uso' => 'GET', '/comprobantes' => 'POS
 );
 $esDetalle = preg_match('#^/documentos/(doc_[a-f0-9]{20})$#', $ruta, $m);
 $esPdf = preg_match('#^/documentos/(doc_[a-f0-9]{20})/pdf$#', $ruta, $mpdf);
+$esTipoCambio = preg_match('#^/tipo-cambio(?:/(rango|convertir|\d{4}-\d{2}-\d{2}))?$#', $ruta, $mtc);
 $esBusqueda = preg_match('#^/comprobantes/(01|03|07|08|20|09)/([A-Za-z0-9]{4})/(\d{1,8})$#', $ruta, $mb);
 $rutasWebhook = array(
     array('#^/webhooks/(wh_[a-f0-9]{20})$#', 'DELETE', 'eliminar'),
@@ -112,10 +116,10 @@ foreach ($rutasWebhook as $rw) {
         break;
     }
 }
-if (!$esDetalle && !$esPdf && !$esBusqueda && !$esWebhook && !isset($permitidos[$ruta])) {
+if (!$esDetalle && !$esPdf && !$esBusqueda && !$esTipoCambio && !$esWebhook && !isset($permitidos[$ruta])) {
     Respuesta::error(404, 'ruta_no_encontrada', "No existe $metodo /v1$ruta");
 }
-$esperado = $esWebhook ? $esWebhook[1] : (($esDetalle || $esBusqueda || $esPdf) ? 'GET' : $permitidos[$ruta]);
+$esperado = $esWebhook ? $esWebhook[1] : (($esDetalle || $esBusqueda || $esPdf || $esTipoCambio) ? 'GET' : $permitidos[$ruta]);
 if (!in_array($metodo, explode('|', $esperado), true)) {
     $lista = str_replace('|', ', ', $esperado);
     Respuesta::error(405, 'metodo_no_permitido', "Use $lista en /v1$ruta", null, array('Allow' => $lista));
@@ -142,6 +146,9 @@ if ($esPdf) { // PDF de un documento (A4 o ticket), generado a pedido desde el X
     exit;
 }
 
+if ($esTipoCambio) {
+    TipoCambio::atender(isset($mtc[1]) ? $mtc[1] : null);
+}
 if ($ruta === '/me') {
     Respuesta::ok(array(
         'ruc' => $empresa['ruc'], 'razon_social' => $empresa['razon_social'],

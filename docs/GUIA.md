@@ -447,7 +447,35 @@ php postman/gen_v1.php            # colección de Postman
 php docs/probar.php --key=sk_test_…   # confirma que los ejemplos siguen funcionando
 ```
 
-## 21. Limitaciones conocidas
+## 21. Tipo de cambio (USD/PEN)
+
+Sus sistemas comerciales (ventas, compras, proformas) consultan **esta API** y no necesitan contratar un servicio de tipo de cambio.
+
+```bash
+curl -H "Authorization: Bearer sk_live_..." "https://api.su-dominio.com/v1/tipo-cambio?fecha=2026-12-17"
+```
+```json
+{ "ok": true, "data": { "fecha": "2026-12-17", "moneda": "USD", "moneda_destino": "PEN", "compra": 3.473, "venta": 3.48,
+  "fuente": "SUNAT", "cierre_sbs": "2026-12-16", "provisional": false, "actualizado": "2026-12-17T07:05:11-05:00" }, "request_id": "req_..." }
+```
+
+| Petición | Qué devuelve |
+|---|---|
+| `GET /v1/tipo-cambio` | El valor de hoy (hora de Lima). |
+| `GET /v1/tipo-cambio?fecha=AAAA-MM-DD` o `/v1/tipo-cambio/AAAA-MM-DD` | El valor de esa fecha. |
+| `GET /v1/tipo-cambio/rango?desde=&hasta=` | Historial (máximo 366 días). |
+| `GET /v1/tipo-cambio/convertir?monto=100&de=USD&a=PEN[&tipo=compra]` | Conversión (por defecto con la venta, 2 decimales). |
+
+- **Misma llave que el resto de la API** (`sk_test_` o `sk_live_`; ambas devuelven el mismo valor) y el mismo límite de peticiones por minuto del plan. No consume cuota de documentos.
+- **Cómo se calcula (regla de la SUNAT)**: el valor de una fecha es el **cierre de la SBS del último día hábil anterior**. Por eso el valor de mañana se conoce hoy por la noche, y sábado, domingo, lunes (si es hábil) y feriados repiten el cierre del viernes. Se descarga del **API del Banco Central (BCRP)**, que es gratuita, y se guarda en su base de datos: consultar no depende de ningún proveedor externo. Se comparó con lo publicado por la SUNAT en diciembre de 2026 y coincide día por día (`php docs/probar_tipo_cambio.php --en-vivo`). La página de la SUNAT y la de la SBS bloquean la lectura automática, por eso no se usan.
+- **Descarga automática**: el worker (sección 7) descarga cuando falta el valor de hoy (reintenta cada 5 min) o el de mañana (cada 20 min); con todo al día no consulta. Primera vez: `php bin/admin.php tipo-cambio:cargar --desde=2024-01-01` (o el botón *Cargar historial* del panel).
+- **Si todavía no hay valor** (el BCRP publica con unas horas de retraso respecto de la SUNAT): responde `404 tipo_cambio_no_publicado` y en `error.details.ultimo_disponible` trae el último valor conocido. Con `?provisional=true` devuelve ese último valor marcado `provisional: true` (con `fecha_valor`). **No lo use para asientos definitivos.** El operador puede registrar el valor a mano (copiándolo de la SUNAT) y desde ese momento todos lo reciben.
+- **Registro manual y trazabilidad** (panel del operador → *Tipo de cambio*): pide motivo y su contraseña, rechaza valores absurdos y avisa si el salto supera 3 % del día anterior. Un valor `MANUAL` **no lo pisa la descarga automática**; cada cambio queda en la bitácora (quién, cuándo, valor anterior, motivo). *Volver al automático* lo descarta.
+- **Regla tributaria para su sistema comercial**: guarde en cada venta o compra el tipo de cambio **y su fecha** en el momento de registrarla y no lo recalcule después. Las ventas usan normalmente la **venta** y las compras la **compra**; confirme el criterio con su contador.
+- **Certificados HTTPS**: el servidor verifica el certificado del BCRP. Solo en una PC de desarrollo con un antivirus que intercepta HTTPS (error "self-signed certificate in certificate chain") puede definir `TIPO_CAMBIO_VERIFICAR_SSL=0` en `.env`, o `TIPO_CAMBIO_CA_BUNDLE=ruta/al/cacert.pem`. **Nunca en producción.**
+- Pruebas: `php docs/probar_tipo_cambio.php` (sin red ni base real) y `php docs/probar_tipo_cambio_panel.php` (panel y API por HTTP, con Apache).
+
+## 22. Limitaciones conocidas
 
 - Un número **reservado** que nunca se envía queda como hueco en la serie (todavía no hay una operación para liberarlo).
 - Los tickets de **resumen, baja y reversión** no se resuelven solos (solo los de guías): se consultan con `POST /tickets`.

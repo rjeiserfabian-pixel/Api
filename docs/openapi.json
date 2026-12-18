@@ -20,6 +20,10 @@
             "name": "Sistema"
         },
         {
+            "name": "Tipo de cambio",
+            "description": "Tipo de cambio oficial USD/PEN con historial por fecha."
+        },
+        {
             "name": "Comprobantes"
         },
         {
@@ -3507,6 +3511,722 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/R403"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/R429"
+                    }
+                }
+            }
+        },
+        "/tipo-cambio": {
+            "get": {
+                "tags": [
+                    "Tipo de cambio"
+                ],
+                "operationId": "tipoCambio",
+                "summary": "Tipo de cambio de una fecha",
+                "description": "Tipo de cambio oficial USD/PEN. **Regla de la SUNAT**: el valor de una fecha es el cierre de la SBS del ultimo dia habil anterior; por eso el valor de manana se conoce hoy por la noche, y sabado, domingo y lunes comparten el cierre del viernes. Se descarga una vez del Banco Central y se guarda: la consulta no depende de ningun proveedor externo. **Guarde el valor en el comprobante al registrarlo**: no lo vuelva a consultar despues.",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "fecha",
+                        "in": "query",
+                        "required": false,
+                        "description": "AAAA-MM-DD. Si falta, la fecha de hoy (hora de Lima).",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-12-17"
+                    },
+                    {
+                        "name": "provisional",
+                        "in": "query",
+                        "required": false,
+                        "description": "true: si todavia no hay valor publicado para la fecha (el BCRP publica con unas horas de retraso), devuelve el ultimo valor conocido marcado `provisional: true` en lugar de 404. No lo use para asientos definitivos.",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Valor de la fecha.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "ok": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "fecha": {
+                                                    "type": "string",
+                                                    "description": "Fecha para la que rige el valor.",
+                                                    "example": "2026-12-17"
+                                                },
+                                                "moneda": {
+                                                    "type": "string",
+                                                    "description": "Moneda base.",
+                                                    "example": "USD"
+                                                },
+                                                "moneda_destino": {
+                                                    "type": "string",
+                                                    "description": "Moneda de destino.",
+                                                    "example": "PEN"
+                                                },
+                                                "compra": {
+                                                    "type": "number",
+                                                    "description": "Tipo de cambio de compra (soles por dolar), hasta 4 decimales.",
+                                                    "example": 3.473
+                                                },
+                                                "venta": {
+                                                    "type": "number",
+                                                    "description": "Tipo de cambio de venta (soles por dolar).",
+                                                    "example": 3.48
+                                                },
+                                                "fuente": {
+                                                    "type": "string",
+                                                    "description": "SUNAT = valor automatico (el que publica la SUNAT); MANUAL = lo registro el operador.",
+                                                    "enum": [
+                                                        "SUNAT",
+                                                        "MANUAL"
+                                                    ]
+                                                },
+                                                "cierre_sbs": {
+                                                    "type": "string",
+                                                    "description": "Dia del cierre de la SBS del que proviene el valor (null si es manual).",
+                                                    "nullable": true,
+                                                    "example": "2026-12-16"
+                                                },
+                                                "provisional": {
+                                                    "type": "boolean",
+                                                    "description": "true solo si pidio provisional=true y todavia no hay valor publicado para la fecha: se devuelve el ultimo valor conocido."
+                                                },
+                                                "fecha_valor": {
+                                                    "type": "string",
+                                                    "description": "Solo si provisional: fecha del valor que se devuelve (anterior a la pedida).",
+                                                    "example": "2026-12-16"
+                                                },
+                                                "actualizado": {
+                                                    "type": "string",
+                                                    "description": "Cuando se guardo o modifico el valor (ISO 8601)."
+                                                }
+                                            },
+                                            "required": [
+                                                "fecha",
+                                                "moneda",
+                                                "moneda_destino",
+                                                "compra",
+                                                "venta",
+                                                "fuente",
+                                                "provisional"
+                                            ]
+                                        },
+                                        "request_id": {
+                                            "type": "string",
+                                            "description": "Identificador de la peticion (cite este valor al pedir soporte).",
+                                            "example": "req_5c9fdc752c96fc22"
+                                        }
+                                    },
+                                    "required": [
+                                        "ok",
+                                        "data",
+                                        "request_id"
+                                    ]
+                                },
+                                "example": {
+                                    "ok": true,
+                                    "data": {
+                                        "fecha": "2026-12-17",
+                                        "moneda": "USD",
+                                        "moneda_destino": "PEN",
+                                        "compra": 3.473,
+                                        "venta": 3.48,
+                                        "fuente": "SUNAT",
+                                        "cierre_sbs": "2026-12-16",
+                                        "provisional": false,
+                                        "actualizado": "2026-12-17T07:05:11-05:00"
+                                    },
+                                    "request_id": "req_x"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/R401"
+                    },
+                    "404": {
+                        "description": "Todavia no hay valor publicado para esa fecha (`tipo_cambio_no_publicado`). `error.details.ultimo_disponible` trae el ultimo valor conocido.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/R422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/R429"
+                    }
+                }
+            }
+        },
+        "/tipo-cambio/{fecha}": {
+            "get": {
+                "tags": [
+                    "Tipo de cambio"
+                ],
+                "operationId": "tipoCambioPorFecha",
+                "summary": "Tipo de cambio de una fecha (en la ruta)",
+                "description": "Tipo de cambio oficial USD/PEN. **Regla de la SUNAT**: el valor de una fecha es el cierre de la SBS del ultimo dia habil anterior; por eso el valor de manana se conoce hoy por la noche, y sabado, domingo y lunes comparten el cierre del viernes. Se descarga una vez del Banco Central y se guarda: la consulta no depende de ningun proveedor externo. **Guarde el valor en el comprobante al registrarlo**: no lo vuelva a consultar despues.",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "fecha",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-12-17"
+                    },
+                    {
+                        "name": "provisional",
+                        "in": "query",
+                        "required": false,
+                        "description": "true: si todavia no hay valor publicado para la fecha (el BCRP publica con unas horas de retraso), devuelve el ultimo valor conocido marcado `provisional: true` en lugar de 404. No lo use para asientos definitivos.",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Valor de la fecha.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "ok": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "fecha": {
+                                                    "type": "string",
+                                                    "description": "Fecha para la que rige el valor.",
+                                                    "example": "2026-12-17"
+                                                },
+                                                "moneda": {
+                                                    "type": "string",
+                                                    "description": "Moneda base.",
+                                                    "example": "USD"
+                                                },
+                                                "moneda_destino": {
+                                                    "type": "string",
+                                                    "description": "Moneda de destino.",
+                                                    "example": "PEN"
+                                                },
+                                                "compra": {
+                                                    "type": "number",
+                                                    "description": "Tipo de cambio de compra (soles por dolar), hasta 4 decimales.",
+                                                    "example": 3.473
+                                                },
+                                                "venta": {
+                                                    "type": "number",
+                                                    "description": "Tipo de cambio de venta (soles por dolar).",
+                                                    "example": 3.48
+                                                },
+                                                "fuente": {
+                                                    "type": "string",
+                                                    "description": "SUNAT = valor automatico (el que publica la SUNAT); MANUAL = lo registro el operador.",
+                                                    "enum": [
+                                                        "SUNAT",
+                                                        "MANUAL"
+                                                    ]
+                                                },
+                                                "cierre_sbs": {
+                                                    "type": "string",
+                                                    "description": "Dia del cierre de la SBS del que proviene el valor (null si es manual).",
+                                                    "nullable": true,
+                                                    "example": "2026-12-16"
+                                                },
+                                                "provisional": {
+                                                    "type": "boolean",
+                                                    "description": "true solo si pidio provisional=true y todavia no hay valor publicado para la fecha: se devuelve el ultimo valor conocido."
+                                                },
+                                                "fecha_valor": {
+                                                    "type": "string",
+                                                    "description": "Solo si provisional: fecha del valor que se devuelve (anterior a la pedida).",
+                                                    "example": "2026-12-16"
+                                                },
+                                                "actualizado": {
+                                                    "type": "string",
+                                                    "description": "Cuando se guardo o modifico el valor (ISO 8601)."
+                                                }
+                                            },
+                                            "required": [
+                                                "fecha",
+                                                "moneda",
+                                                "moneda_destino",
+                                                "compra",
+                                                "venta",
+                                                "fuente",
+                                                "provisional"
+                                            ]
+                                        },
+                                        "request_id": {
+                                            "type": "string",
+                                            "description": "Identificador de la peticion (cite este valor al pedir soporte).",
+                                            "example": "req_5c9fdc752c96fc22"
+                                        }
+                                    },
+                                    "required": [
+                                        "ok",
+                                        "data",
+                                        "request_id"
+                                    ]
+                                },
+                                "example": {
+                                    "ok": true,
+                                    "data": {
+                                        "fecha": "2026-12-17",
+                                        "moneda": "USD",
+                                        "moneda_destino": "PEN",
+                                        "compra": 3.473,
+                                        "venta": 3.48,
+                                        "fuente": "SUNAT",
+                                        "cierre_sbs": "2026-12-16",
+                                        "provisional": false,
+                                        "actualizado": "2026-12-17T07:05:11-05:00"
+                                    },
+                                    "request_id": "req_x"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/R401"
+                    },
+                    "404": {
+                        "description": "Todavia no hay valor publicado para esa fecha (`tipo_cambio_no_publicado`). `error.details.ultimo_disponible` trae el ultimo valor conocido.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/R422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/R429"
+                    }
+                }
+            }
+        },
+        "/tipo-cambio/rango": {
+            "get": {
+                "tags": [
+                    "Tipo de cambio"
+                ],
+                "operationId": "tipoCambioRango",
+                "summary": "Historial entre dos fechas",
+                "description": "Valores guardados entre `desde` y `hasta` (maximo 366 dias), una fila por fecha de calendario.",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "desde",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-12-01"
+                    },
+                    {
+                        "name": "hasta",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-12-17"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Valores del rango.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "ok": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "desde": {
+                                                    "type": "string",
+                                                    "description": "Inicio."
+                                                },
+                                                "hasta": {
+                                                    "type": "string",
+                                                    "description": "Fin."
+                                                },
+                                                "moneda": {
+                                                    "type": "string",
+                                                    "description": "USD"
+                                                },
+                                                "moneda_destino": {
+                                                    "type": "string",
+                                                    "description": "PEN"
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Cantidad de fechas devueltas."
+                                                },
+                                                "items": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "fecha": {
+                                                                "type": "string",
+                                                                "description": "Fecha para la que rige el valor.",
+                                                                "example": "2026-12-17"
+                                                            },
+                                                            "moneda": {
+                                                                "type": "string",
+                                                                "description": "Moneda base.",
+                                                                "example": "USD"
+                                                            },
+                                                            "moneda_destino": {
+                                                                "type": "string",
+                                                                "description": "Moneda de destino.",
+                                                                "example": "PEN"
+                                                            },
+                                                            "compra": {
+                                                                "type": "number",
+                                                                "description": "Tipo de cambio de compra (soles por dolar), hasta 4 decimales.",
+                                                                "example": 3.473
+                                                            },
+                                                            "venta": {
+                                                                "type": "number",
+                                                                "description": "Tipo de cambio de venta (soles por dolar).",
+                                                                "example": 3.48
+                                                            },
+                                                            "fuente": {
+                                                                "type": "string",
+                                                                "description": "SUNAT = valor automatico (el que publica la SUNAT); MANUAL = lo registro el operador.",
+                                                                "enum": [
+                                                                    "SUNAT",
+                                                                    "MANUAL"
+                                                                ]
+                                                            },
+                                                            "cierre_sbs": {
+                                                                "type": "string",
+                                                                "description": "Dia del cierre de la SBS del que proviene el valor (null si es manual).",
+                                                                "nullable": true,
+                                                                "example": "2026-12-16"
+                                                            },
+                                                            "provisional": {
+                                                                "type": "boolean",
+                                                                "description": "true solo si pidio provisional=true y todavia no hay valor publicado para la fecha: se devuelve el ultimo valor conocido."
+                                                            },
+                                                            "fecha_valor": {
+                                                                "type": "string",
+                                                                "description": "Solo si provisional: fecha del valor que se devuelve (anterior a la pedida).",
+                                                                "example": "2026-12-16"
+                                                            },
+                                                            "actualizado": {
+                                                                "type": "string",
+                                                                "description": "Cuando se guardo o modifico el valor (ISO 8601)."
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "fecha",
+                                                            "moneda",
+                                                            "moneda_destino",
+                                                            "compra",
+                                                            "venta",
+                                                            "fuente",
+                                                            "provisional"
+                                                        ]
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "request_id": {
+                                            "type": "string",
+                                            "description": "Identificador de la peticion (cite este valor al pedir soporte).",
+                                            "example": "req_5c9fdc752c96fc22"
+                                        }
+                                    },
+                                    "required": [
+                                        "ok",
+                                        "data",
+                                        "request_id"
+                                    ]
+                                },
+                                "example": {
+                                    "ok": true,
+                                    "data": {
+                                        "desde": "2026-12-16",
+                                        "hasta": "2026-12-17",
+                                        "moneda": "USD",
+                                        "moneda_destino": "PEN",
+                                        "total": 2,
+                                        "items": [
+                                            {
+                                                "fecha": "2026-12-16",
+                                                "moneda": "USD",
+                                                "moneda_destino": "PEN",
+                                                "compra": 3.471,
+                                                "venta": 3.478,
+                                                "fuente": "SUNAT",
+                                                "cierre_sbs": "2026-12-15",
+                                                "provisional": false,
+                                                "actualizado": "2026-12-17T07:05:11-05:00"
+                                            },
+                                            {
+                                                "fecha": "2026-12-17",
+                                                "moneda": "USD",
+                                                "moneda_destino": "PEN",
+                                                "compra": 3.473,
+                                                "venta": 3.48,
+                                                "fuente": "SUNAT",
+                                                "cierre_sbs": "2026-12-16",
+                                                "provisional": false,
+                                                "actualizado": "2026-12-17T07:05:11-05:00"
+                                            }
+                                        ]
+                                    },
+                                    "request_id": "req_x"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/R401"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/R422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/R429"
+                    }
+                }
+            }
+        },
+        "/tipo-cambio/convertir": {
+            "get": {
+                "tags": [
+                    "Tipo de cambio"
+                ],
+                "operationId": "tipoCambioConvertir",
+                "summary": "Convertir un monto",
+                "description": "Convierte entre USD y PEN con el valor de la fecha. `tipo` elige compra o venta (por defecto venta). El resultado se redondea a 2 decimales.",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "monto",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "number"
+                        },
+                        "example": 100
+                    },
+                    {
+                        "name": "de",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "USD",
+                                "PEN"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "a",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "USD",
+                                "PEN"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "tipo",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "compra",
+                                "venta"
+                            ],
+                            "default": "venta"
+                        }
+                    },
+                    {
+                        "name": "fecha",
+                        "in": "query",
+                        "required": false,
+                        "description": "AAAA-MM-DD. Si falta, la fecha de hoy (hora de Lima).",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-12-17"
+                    },
+                    {
+                        "name": "provisional",
+                        "in": "query",
+                        "required": false,
+                        "description": "true: si todavia no hay valor publicado para la fecha (el BCRP publica con unas horas de retraso), devuelve el ultimo valor conocido marcado `provisional: true` en lugar de 404. No lo use para asientos definitivos.",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Monto convertido.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "ok": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "fecha": {
+                                                    "type": "string",
+                                                    "description": "Fecha del valor usado."
+                                                },
+                                                "monto": {
+                                                    "type": "number",
+                                                    "description": "Monto de origen."
+                                                },
+                                                "de": {
+                                                    "type": "string",
+                                                    "description": "Moneda de origen."
+                                                },
+                                                "a": {
+                                                    "type": "string",
+                                                    "description": "Moneda de destino."
+                                                },
+                                                "tipo": {
+                                                    "type": "string",
+                                                    "description": "compra o venta."
+                                                },
+                                                "tipo_cambio": {
+                                                    "type": "number",
+                                                    "description": "Valor aplicado."
+                                                },
+                                                "resultado": {
+                                                    "type": "number",
+                                                    "description": "Monto convertido, 2 decimales."
+                                                },
+                                                "fuente": {
+                                                    "type": "string",
+                                                    "description": "SUNAT o MANUAL."
+                                                },
+                                                "provisional": {
+                                                    "type": "boolean"
+                                                }
+                                            }
+                                        },
+                                        "request_id": {
+                                            "type": "string",
+                                            "description": "Identificador de la peticion (cite este valor al pedir soporte).",
+                                            "example": "req_5c9fdc752c96fc22"
+                                        }
+                                    },
+                                    "required": [
+                                        "ok",
+                                        "data",
+                                        "request_id"
+                                    ]
+                                },
+                                "example": {
+                                    "ok": true,
+                                    "data": {
+                                        "fecha": "2026-12-17",
+                                        "monto": 100,
+                                        "de": "USD",
+                                        "a": "PEN",
+                                        "tipo": "venta",
+                                        "tipo_cambio": 3.48,
+                                        "resultado": 348,
+                                        "fuente": "SUNAT",
+                                        "provisional": false
+                                    },
+                                    "request_id": "req_x"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/R401"
+                    },
+                    "404": {
+                        "description": "Todavia no hay valor publicado para esa fecha (`tipo_cambio_no_publicado`). `error.details.ultimo_disponible` trae el ultimo valor conocido.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/R422"
                     },
                     "429": {
                         "$ref": "#/components/responses/R429"

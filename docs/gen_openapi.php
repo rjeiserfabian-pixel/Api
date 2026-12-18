@@ -423,6 +423,38 @@ $paths['/uso'] = array('get' => array('tags' => array('Sistema'), 'operationId' 
         'periodo' => '2026-11', 'documentos_usados' => 120, 'documentos_restantes' => 380, 'porcentaje' => 24, 'reinicia' => '2026-12-01T00:00:00-05:00', 'nota' => 'Solo los documentos emitidos y aceptados con una llave de produccion (live) consumen cuota.'), 'request_id' => 'req_x')),
         '401' => err('R401'), '403' => err('R403'), '429' => err('R429'))));
 
+// ---- Tipo de cambio USD/PEN
+$tcEj = array('fecha' => '2026-12-17', 'moneda' => 'USD', 'moneda_destino' => 'PEN', 'compra' => 3.473, 'venta' => 3.48, 'fuente' => 'SUNAT', 'cierre_sbs' => '2026-12-16', 'provisional' => false, 'actualizado' => '2026-12-17T07:05:11-05:00');
+$esqTc = obj(array('fecha' => str('Fecha para la que rige el valor.', array('example' => '2026-12-17')), 'moneda' => str('Moneda base.', array('example' => 'USD')), 'moneda_destino' => str('Moneda de destino.', array('example' => 'PEN')),
+    'compra' => num('Tipo de cambio de compra (soles por dolar), hasta 4 decimales.', array('example' => 3.473)), 'venta' => num('Tipo de cambio de venta (soles por dolar).', array('example' => 3.48)),
+    'fuente' => str('SUNAT = valor automatico (el que publica la SUNAT); MANUAL = lo registro el operador.', array('enum' => array('SUNAT', 'MANUAL'))),
+    'cierre_sbs' => str('Dia del cierre de la SBS del que proviene el valor (null si es manual).', array('nullable' => true, 'example' => '2026-12-16')),
+    'provisional' => array('type' => 'boolean', 'description' => 'true solo si pidio provisional=true y todavia no hay valor publicado para la fecha: se devuelve el ultimo valor conocido.'),
+    'fecha_valor' => str('Solo si provisional: fecha del valor que se devuelve (anterior a la pedida).', array('example' => '2026-12-16')),
+    'actualizado' => str('Cuando se guardo o modifico el valor (ISO 8601).')), array('fecha', 'moneda', 'moneda_destino', 'compra', 'venta', 'fuente', 'provisional'));
+$tcFecha = array('name' => 'fecha', 'in' => 'query', 'required' => false, 'description' => 'AAAA-MM-DD. Si falta, la fecha de hoy (hora de Lima).', 'schema' => array('type' => 'string', 'format' => 'date'), 'example' => '2026-12-17');
+$tcProv = array('name' => 'provisional', 'in' => 'query', 'required' => false, 'description' => 'true: si todavia no hay valor publicado para la fecha (el BCRP publica con unas horas de retraso), devuelve el ultimo valor conocido marcado `provisional: true` en lugar de 404. No lo use para asientos definitivos.', 'schema' => array('type' => 'boolean'));
+$tcNoPub = array('description' => 'Todavia no hay valor publicado para esa fecha (`tipo_cambio_no_publicado`). `error.details.ultimo_disponible` trae el ultimo valor conocido.', 'content' => array('application/json' => array('schema' => ref('Error'))));
+$tcDesc = 'Tipo de cambio oficial USD/PEN. **Regla de la SUNAT**: el valor de una fecha es el cierre de la SBS del ultimo dia habil anterior; por eso el valor de manana se conoce hoy por la noche, y sabado, domingo y lunes comparten el cierre del viernes. Se descarga una vez del Banco Central y se guarda: la consulta no depende de ningun proveedor externo. **Guarde el valor en el comprobante al registrarlo**: no lo vuelva a consultar despues.';
+$paths['/tipo-cambio'] = array('get' => array('tags' => array('Tipo de cambio'), 'operationId' => 'tipoCambio', 'summary' => 'Tipo de cambio de una fecha', 'description' => $tcDesc, 'security' => $seg,
+    'parameters' => array($tcFecha, $tcProv), 'responses' => array('200' => resp('Valor de la fecha.', envelope($esqTc), array('ok' => true, 'data' => $tcEj, 'request_id' => 'req_x')),
+        '401' => err('R401'), '404' => $tcNoPub, '422' => err('R422'))));
+$paths['/tipo-cambio/{fecha}'] = array('get' => array('tags' => array('Tipo de cambio'), 'operationId' => 'tipoCambioPorFecha', 'summary' => 'Tipo de cambio de una fecha (en la ruta)', 'description' => $tcDesc, 'security' => $seg,
+    'parameters' => array(array('name' => 'fecha', 'in' => 'path', 'required' => true, 'schema' => array('type' => 'string', 'format' => 'date'), 'example' => '2026-12-17'), $tcProv),
+    'responses' => array('200' => resp('Valor de la fecha.', envelope($esqTc), array('ok' => true, 'data' => $tcEj, 'request_id' => 'req_x')), '401' => err('R401'), '404' => $tcNoPub, '422' => err('R422'))));
+$paths['/tipo-cambio/rango'] = array('get' => array('tags' => array('Tipo de cambio'), 'operationId' => 'tipoCambioRango', 'summary' => 'Historial entre dos fechas', 'description' => 'Valores guardados entre `desde` y `hasta` (maximo 366 dias), una fila por fecha de calendario.', 'security' => $seg,
+    'parameters' => array(array('name' => 'desde', 'in' => 'query', 'required' => true, 'schema' => array('type' => 'string', 'format' => 'date'), 'example' => '2026-12-01'),
+        array('name' => 'hasta', 'in' => 'query', 'required' => true, 'schema' => array('type' => 'string', 'format' => 'date'), 'example' => '2026-12-17')),
+    'responses' => array('200' => resp('Valores del rango.', envelope(obj(array('desde' => str('Inicio.'), 'hasta' => str('Fin.'), 'moneda' => str('USD'), 'moneda_destino' => str('PEN'), 'total' => int_('Cantidad de fechas devueltas.'), 'items' => array('type' => 'array', 'items' => $esqTc)))),
+        array('ok' => true, 'data' => array('desde' => '2026-12-16', 'hasta' => '2026-12-17', 'moneda' => 'USD', 'moneda_destino' => 'PEN', 'total' => 2, 'items' => array(array_merge($tcEj, array('fecha' => '2026-12-16', 'compra' => 3.471, 'venta' => 3.478, 'cierre_sbs' => '2026-12-15')), $tcEj)), 'request_id' => 'req_x')),
+        '401' => err('R401'), '422' => err('R422'))));
+$paths['/tipo-cambio/convertir'] = array('get' => array('tags' => array('Tipo de cambio'), 'operationId' => 'tipoCambioConvertir', 'summary' => 'Convertir un monto', 'description' => 'Convierte entre USD y PEN con el valor de la fecha. `tipo` elige compra o venta (por defecto venta). El resultado se redondea a 2 decimales.', 'security' => $seg,
+    'parameters' => array(array('name' => 'monto', 'in' => 'query', 'required' => true, 'schema' => array('type' => 'number'), 'example' => 100), array('name' => 'de', 'in' => 'query', 'required' => true, 'schema' => array('type' => 'string', 'enum' => array('USD', 'PEN'))),
+        array('name' => 'a', 'in' => 'query', 'required' => true, 'schema' => array('type' => 'string', 'enum' => array('USD', 'PEN'))), array('name' => 'tipo', 'in' => 'query', 'schema' => array('type' => 'string', 'enum' => array('compra', 'venta'), 'default' => 'venta')), $tcFecha, $tcProv),
+    'responses' => array('200' => resp('Monto convertido.', envelope(obj(array('fecha' => str('Fecha del valor usado.'), 'monto' => num('Monto de origen.'), 'de' => str('Moneda de origen.'), 'a' => str('Moneda de destino.'), 'tipo' => str('compra o venta.'), 'tipo_cambio' => num('Valor aplicado.'), 'resultado' => num('Monto convertido, 2 decimales.'), 'fuente' => str('SUNAT o MANUAL.'), 'provisional' => array('type' => 'boolean')))),
+        array('ok' => true, 'data' => array('fecha' => '2026-12-17', 'monto' => 100, 'de' => 'USD', 'a' => 'PEN', 'tipo' => 'venta', 'tipo_cambio' => 3.48, 'resultado' => 348, 'fuente' => 'SUNAT', 'provisional' => false), 'request_id' => 'req_x')),
+        '401' => err('R401'), '404' => $tcNoPub, '422' => err('R422'))));
+
 // Toda operacion autenticada puede responder 429; las emisiones de documentos que cuentan, ademas 402
 foreach ($paths as $rutaP => $opsP) {
     foreach ($opsP as $metodoP => $opP) {
@@ -557,7 +589,7 @@ $spec = array(
     'openapi' => '3.0.3',
     'info' => array('title' => 'API SUNAT - Facturación electrónica', 'version' => '1.0.0', 'description' => $descripcion),
     'servers' => array(array('url' => 'https://tu-dominio.com/API_SUNAT/v1', 'description' => 'Producción (reemplace por su dominio)'), array('url' => 'http://localhost/API_SUNAT/v1', 'description' => 'Local')),
-    'tags' => array(array('name' => 'Sistema'), array('name' => 'Comprobantes'), array('name' => 'Resúmenes y bajas'), array('name' => 'Retenciones'), array('name' => 'Guías de remisión'),
+    'tags' => array(array('name' => 'Sistema'), array('name' => 'Tipo de cambio', 'description' => 'Tipo de cambio oficial USD/PEN con historial por fecha.'), array('name' => 'Comprobantes'), array('name' => 'Resúmenes y bajas'), array('name' => 'Retenciones'), array('name' => 'Guías de remisión'),
         array('name' => 'Consultas'), array('name' => 'Series y numeración'), array('name' => 'Webhooks'), array('name' => 'Historial'), array('name' => 'Certificado'), array('name' => 'Verificación')),
     'paths' => $paths,
     'components' => array('securitySchemes' => array('bearerAuth' => array('type' => 'http', 'scheme' => 'bearer', 'bearerFormat' => 'sk_test_… / sk_live_…', 'description' => 'API key. `sk_test_` = pruebas (SUNAT beta), `sk_live_` = producción.')),

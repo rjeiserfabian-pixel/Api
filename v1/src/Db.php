@@ -264,6 +264,8 @@ class Db
             self::pdo()->query('SELECT extra_impresion FROM documentos LIMIT 1');
             self::pdo()->query('SELECT incluye_pdf FROM planes LIMIT 1');
             self::pdo()->query('SELECT 1 FROM pdf_config LIMIT 1');
+            self::pdo()->query('SELECT 1 FROM tipo_cambio LIMIT 1');
+            self::pdo()->query('SELECT 1 FROM tipo_cambio_cambios LIMIT 1');
         } catch (PDOException $e) {
             self::crearEsquema();
         }
@@ -545,6 +547,36 @@ class Db
             actualizado VARCHAR(19) NOT NULL
         )");
         self::indice('CREATE UNIQUE INDEX idx_pdfcfg_empresa ON pdf_config (empresa_id)');
+        // Tipo de cambio USD/PEN: una fila por fecha de calendario; compra y venta en DIEZMILESIMAS (3.471 = 34710). Ver v1/src/TipoCambio.php
+        $pdo->exec("CREATE TABLE IF NOT EXISTS tipo_cambio (
+            id $pk,
+            fecha VARCHAR(10) NOT NULL,
+            moneda VARCHAR(3) NOT NULL,
+            compra INTEGER NOT NULL,
+            venta INTEGER NOT NULL,
+            fuente VARCHAR(10) NOT NULL,
+            cierre_sbs VARCHAR(10) NULL,
+            registrado_por VARCHAR(190) NULL,
+            nota VARCHAR(300) NULL,
+            creado VARCHAR(19) NOT NULL,
+            actualizado VARCHAR(19) NOT NULL
+        )");
+        self::indice('CREATE UNIQUE INDEX idx_tc_fecha ON tipo_cambio (fecha, moneda)');
+        // Bitacora: cada alta manual, correccion o vuelta al valor automatico (quien, cuando, valor anterior y motivo)
+        $pdo->exec("CREATE TABLE IF NOT EXISTS tipo_cambio_cambios (
+            id $pk,
+            fecha VARCHAR(10) NOT NULL,
+            moneda VARCHAR(3) NOT NULL,
+            compra_antes INTEGER NULL,
+            venta_antes INTEGER NULL,
+            compra_nueva INTEGER NOT NULL,
+            venta_nueva INTEGER NOT NULL,
+            fuente VARCHAR(10) NOT NULL,
+            usuario VARCHAR(190) NULL,
+            motivo VARCHAR(300) NULL,
+            creado VARCHAR(19) NOT NULL
+        )");
+        self::indice('CREATE INDEX idx_tc_cambios_fecha ON tipo_cambio_cambios (fecha, moneda)');
         $pdo->exec("CREATE TABLE IF NOT EXISTS ajustes (
             id $pk,
             clave VARCHAR(60) NOT NULL UNIQUE,

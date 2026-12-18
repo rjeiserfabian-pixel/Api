@@ -12,7 +12,8 @@
  *      Idempotency-Key, con espera creciente (1 min, 5 min, 15 min, 1 h, 3 h, 6 h, 12 h);
  *   3) consulta los tickets de guias pendientes;
  *   4) envia los avisos (webhooks) pendientes, con reintentos (1 min ... 24 h);
- *   5) procesa los vencimientos de suscripciones (prueba terminada, gracia, paso al plan de destino).
+ *   5) procesa los vencimientos de suscripciones (prueba terminada, gracia, paso al plan de destino);
+ *   6) descarga el tipo de cambio (BCRP) cuando falta el de hoy o el de manana (ver v1/src/TipoCambio.php).
  *
  * Es seguro ejecutar mas de un worker a la vez: cada documento/aviso se "toma" de forma atomica.
  * Para detenerlo con calma cree el archivo storage/worker.stop (se borra solo al detenerse).
@@ -25,7 +26,7 @@ if (PHP_SAPI !== 'cli') {
 }
 $raiz = dirname(__DIR__);
 require_once $raiz . '/libraries/env.php';
-foreach (array('Respuesta', 'Db', 'Crypto', 'Auth', 'Certificados', 'Validador', 'Motor', 'Series', 'Planes', 'Documentos', 'Webhooks') as $c) {
+foreach (array('Respuesta', 'Db', 'Crypto', 'Auth', 'Certificados', 'Validador', 'Motor', 'Series', 'Planes', 'Documentos', 'Webhooks', 'TipoCambio') as $c) {
     require_once $raiz . '/v1/src/' . $c . '.php';
 }
 foreach (array('Usuarios', 'Suscripciones', 'Cobros') as $c) {
@@ -133,6 +134,9 @@ do {
     });
     paso('suscripciones vencidas procesadas', function () {
         return Cobros::procesarVencimientos();
+    });
+    paso('tipos de cambio descargados', function () {
+        return TipoCambio::sincronizarSiToca();
     });
     paso('contadores de limite antiguos borrados', function () {
         return Planes::limpiar();

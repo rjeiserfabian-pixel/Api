@@ -38,6 +38,8 @@ $pruebas = array(
     'probar_cobros' => array("--base=$sitio"),
     'probar_verificacion' => array("--base=$sitio", $key),
     'probar_pdf' => array("--base=$sitio", $key),
+    'probar_tipo_cambio' => array(),
+    'probar_tipo_cambio_panel' => array("--base=$sitio"),
     'probar_respaldo' => array(),
 );
 

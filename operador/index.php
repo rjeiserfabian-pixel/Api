@@ -6,7 +6,7 @@
  */
 $raiz = dirname(__DIR__);
 require_once $raiz . '/libraries/env.php';
-foreach (array('Respuesta', 'Db', 'Crypto', 'Auth', 'Series', 'Planes') as $c) {
+foreach (array('Respuesta', 'Db', 'Crypto', 'Auth', 'Series', 'Planes', 'TipoCambio') as $c) {
     require_once $raiz . '/v1/src/' . $c . '.php';
 }
 foreach (array('Vista', 'Sesion', 'Usuarios', 'Suscripciones', 'Cobros') as $c) {
@@ -568,6 +568,75 @@ if ($ruta === '/ajustes/guardar' && $metodo === 'POST') {
     Ajustes::set('instrucciones_pago', $instr);
     Sesion::flash('ok', 'Ajustes guardados.');
     ir('/ajustes');
+}
+
+// ---------------------------------------------------------------- tipo de cambio (USD/PEN): historial, registro manual y descarga
+function mesValido($m)
+{
+    return is_string($m) && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $m) && $m >= '2000-01' && $m <= date('Y-m', strtotime('+1 month'));
+}
+
+function volverTipoCambio()
+{
+    $m = isset($_POST['mes']) && mesValido($_POST['mes']) ? $_POST['mes'] : date('Y-m');
+    return '/tipo-cambio?mes=' . $m;
+}
+
+if ($ruta === '/tipo-cambio' && $metodo === 'GET') {
+    $mes = (isset($_GET['mes']) && mesValido($_GET['mes'])) ? $_GET['mes'] : date('Y-m');
+    $ini = $mes . '-01';
+    $fin = date('Y-m-t', strtotime($ini));
+    $filas = Db::consultar('SELECT * FROM tipo_cambio WHERE moneda = ? AND fecha >= ? AND fecha <= ? ORDER BY fecha DESC', array(TipoCambio::MONEDA, $ini, $fin));
+    $cambios = Db::consultar('SELECT * FROM tipo_cambio_cambios WHERE fuente = ? OR usuario <> ? ORDER BY id DESC LIMIT 40', array('MANUAL', 'BCRP'));
+    pagina('tipo_cambio', array('titulo' => 'Tipo de cambio', 'seccion' => 'tipo_cambio', 'mes' => $mes, 'mesAnt' => date('Y-m', strtotime($ini . ' -1 month')),
+        'mesSig' => date('Y-m', strtotime($ini . ' +1 month')), 'filas' => $filas, 'cambios' => $cambios, 'estado' => TipoCambio::estado(), 'hoy' => date('Y-m-d')));
+}
+if ($ruta === '/tipo-cambio/manual' && $metodo === 'POST') {
+    confirmarOVolver(volverTipoCambio());
+    try {
+        $f = TipoCambio::registrarManual(textoPost('fecha', 10), textoPost('compra', 10), textoPost('venta', 10), isset($_POST['motivo']) ? (string) $_POST['motivo'] : '', $operador['email'],
+            isset($_POST['salto']) && $_POST['salto'] === '1');
+        Sesion::flash('ok', 'Tipo de cambio del ' . $f['fecha'] . ' registrado a mano: compra ' . TipoCambio::texto($f['compra']) . ', venta ' . TipoCambio::texto($f['venta']) . '. Los sistemas ya reciben este valor.');
+    } catch (InvalidArgumentException $x) {
+        Sesion::flash('error', $x->getMessage());
+    }
+    ir(volverTipoCambio());
+}
+if ($ruta === '/tipo-cambio/restaurar' && $metodo === 'POST') {
+    confirmarOVolver(volverTipoCambio());
+    try {
+        $f = TipoCambio::restaurarAutomatico((string) textoPost('fecha', 10), $operador['email']);
+        Sesion::flash('ok', 'El ' . $f['fecha'] . ' volvió al valor automático: compra ' . TipoCambio::texto($f['compra']) . ', venta ' . TipoCambio::texto($f['venta']) . '.');
+    } catch (Exception $x) {
+        Sesion::flash('error', $x->getMessage());
+    }
+    ir(volverTipoCambio());
+}
+if ($ruta === '/tipo-cambio/actualizar' && $metodo === 'POST') {
+    try {
+        $r = TipoCambio::sincronizar(TipoCambio::sumarDias(date('Y-m-d'), -15), date('Y-m-d'));
+        Sesion::flash('ok', 'Descarga terminada: ' . $r['nuevas'] . ' fecha(s) nueva(s), ' . $r['actualizadas'] . ' corregida(s). Si falta el valor de hoy, el BCRP todavía no lo publica: puede registrarlo a mano.');
+    } catch (RuntimeException $x) {
+        Sesion::flash('error', 'No se pudo descargar del BCRP: ' . $x->getMessage());
+    }
+    ir(volverTipoCambio());
+}
+if ($ruta === '/tipo-cambio/cargar' && $metodo === 'POST') {
+    $d = textoPost('desde', 10);
+    $h = textoPost('hasta', 10);
+    if (!TipoCambio::fechaValida((string) $d) || !TipoCambio::fechaValida((string) $h) || $d > $h || $d < TipoCambio::DESDE_MINIMO || $h > date('Y-m-d')
+        || (strtotime($h) - strtotime($d)) / 86400 > 3660) {
+        Sesion::flash('error', 'Rango no válido: use fechas AAAA-MM-DD, "desde" no posterior a "hasta", hasta hoy como máximo y no más de 10 años.');
+        ir(volverTipoCambio());
+    }
+    @set_time_limit(180);
+    try {
+        $r = TipoCambio::sincronizar($d, $h);
+        Sesion::flash('ok', 'Historial cargado del ' . $d . ' al ' . $h . ': ' . $r['nuevas'] . ' fecha(s) nueva(s), ' . $r['actualizadas'] . ' corregida(s), ' . $r['manuales'] . ' manual(es) conservada(s).');
+    } catch (RuntimeException $x) {
+        Sesion::flash('error', 'No se pudo descargar del BCRP: ' . $x->getMessage());
+    }
+    ir(volverTipoCambio());
 }
 
 // ---------------------------------------------------------------- planes
