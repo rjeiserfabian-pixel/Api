@@ -41,6 +41,7 @@ El entorno lo decide la llave. La clave SOL y el certificado de su empresa está
 ```
 
 - **HTTP 201 + `estado`**: la API procesó el documento. `aceptado` = SUNAT lo aceptó. `rechazado` = SUNAT lo rechazó (`sunat.descripcion` dice por qué; corrija y reenvíe). `pendiente` = SUNAT devolvió un ticket (resúmenes, bajas). `simulado` = guía con llave `test` (no se envía).
+- **`archivos.xml` y `archivos.cdr`**: no son enlaces públicos ni de nombre adivinable. Son endpoints de la API (`GET /v1/documentos/{id}/xml` y `/cdr`) que exigen la misma llave de la empresa; sin ella responden `401`.
 - **HTTP 4xx**: no se procesó y **no se envió nada a SUNAT** (datos inválidos, sin autenticar, duplicado…). `error.details` lista cada campo con su corrección.
 - **HTTP 5xx / 504**: fallo temporal. Reintente con la misma `Idempotency-Key`.
 

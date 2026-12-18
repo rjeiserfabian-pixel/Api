@@ -17,6 +17,9 @@ Options -Indexes
   RewriteRule (^|/)\.git(/|$) - [R=404,L]
   # Dependencias de Composer: solo las usa PHP, nunca se sirven por web
   RewriteRule ^vendor(/|$) - [R=404,L]
+  # XML y CDR de los documentos emitidos: nombre adivinable (RUC-tipo-serie-numero) y con datos del cliente.
+  # Nunca se sirven como archivo estatico: se piden por la API con la llave (GET /v1/documentos/{id}/xml o /cdr).
+  RewriteRule ^files/facturacion_electronica(/|$) - [R=404,L]
 </IfModule>
 
 # Archivos sensibles o de diagnostico: bloqueados por web

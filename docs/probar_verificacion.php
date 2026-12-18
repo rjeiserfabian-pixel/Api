@@ -444,7 +444,8 @@ if ($KEY === null) {
     chk('la consulta publica con los datos del documento recien emitido tambien lo encuentra', $r['http'] === 200 && $r['json']['data']['estado'] === 'aceptado');
     // La API no genera PDF: no debe anunciar uno que no existe
     chk('la respuesta de la emision anuncia el PDF de la API (se genera a pedido) y trae el XML y el CDR', isset($dd['archivos']['pdf']) && strpos($dd['archivos']['pdf'], '/documentos/' . $dd['id'] . '/pdf') !== false && isset($dd['archivos']['xml']) && isset($dd['archivos']['cdr']));
-    chk('el XML y el CDR que SI anuncia existen de verdad (HTTP 200)', http('GET', $dd['archivos']['xml'])['http'] === 200 && http('GET', $dd['archivos']['cdr'])['http'] === 200);
+    chk('el XML y el CDR que SI anuncia requieren la llave (sin ella, 401)', http('GET', $dd['archivos']['xml'])['http'] === 401 && http('GET', $dd['archivos']['cdr'])['http'] === 401);
+    chk('el XML y el CDR que SI anuncia existen de verdad (HTTP 200 con la llave)', http('GET', $dd['archivos']['xml'], null, $A)['http'] === 200 && http('GET', $dd['archivos']['cdr'], null, $A)['http'] === 200);
 }
 
 echo "\nResultado: $ok correctas, $mal con falla.\n";

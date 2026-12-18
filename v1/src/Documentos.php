@@ -56,9 +56,10 @@ class Documentos
         $ruc = self::rucDe((int) $f['empresa_id']);
         $slug = $ruc ? Verificacion::slugDeFila($f, $ruc) : null;
         $arch = array();
-        foreach (array('xml' => 'ruta_xml', 'cdr' => 'ruta_cdr', 'pdf' => 'ruta_pdf') as $k => $c) {
-            if ($k !== 'pdf' && !empty($f[$c])) {
-                $arch[$k] = $f[$c];
+        // El XML y el CDR nunca se sirven como archivo estatico (serian publicos y de nombre adivinable): se piden con la llave a estos enlaces.
+        foreach (array('xml' => 'ruta_xml', 'cdr' => 'ruta_cdr') as $k => $c) {
+            if (!empty($f[$c])) {
+                $arch[$k] = Verificacion::urlApi() . '/documentos/' . $f['uid'] . '/' . $k;
             }
         }
         // El PDF no es un archivo guardado: la API lo genera a pedido desde el XML firmado (GET /documentos/{id}/pdf)
@@ -453,6 +454,39 @@ class Documentos
             throw new ApiError(404, 'no_encontrado', 'Documento no encontrado.');
         }
         return $f;
+    }
+
+    /** Ruta en disco de un archivo guardado (XML o CDR) a partir de la URL que quedo en la base; null si no aplica o no existe. */
+    private static function rutaEnDisco($url)
+    {
+        if (empty($url) || !preg_match('#/files/facturacion_electronica/((?:RESUMEN/|BAJA/|REVERSION/|GUIA/)?(?:FIRMA|XML|CDR)/[0-9A-Za-z._\-]+\.xml)$#',
+                (string) parse_url($url, PHP_URL_PATH), $m)) {
+            return null;
+        }
+        $ruta = dirname(__DIR__, 2) . '/files/facturacion_electronica/' . $m[1];
+        return is_file($ruta) ? $ruta : null;
+    }
+
+    /** XML firmado (el que se envio a SUNAT) de un documento propio. Nunca se sirve como archivo estatico publico. */
+    public static function xml(array $ctx, $uid)
+    {
+        $f = self::fila($ctx, $uid);
+        $ruta = self::rutaEnDisco($f['ruta_xml']);
+        if (!$ruta) {
+            throw new ApiError(404, 'xml_no_disponible', 'No hay XML disponible para este documento.');
+        }
+        return array('xml' => file_get_contents($ruta), 'nombre' => $f['serie'] . '-' . str_pad($f['numero'], 8, '0', STR_PAD_LEFT) . '.xml');
+    }
+
+    /** CDR (constancia de recepcion) que devolvio SUNAT para un documento propio. Nunca se sirve como archivo estatico publico. */
+    public static function cdr(array $ctx, $uid)
+    {
+        $f = self::fila($ctx, $uid);
+        $ruta = self::rutaEnDisco($f['ruta_cdr']);
+        if (!$ruta) {
+            throw new ApiError(404, 'cdr_no_disponible', 'No hay CDR disponible para este documento.');
+        }
+        return array('cdr' => file_get_contents($ruta), 'nombre' => 'R-' . $f['serie'] . '-' . str_pad($f['numero'], 8, '0', STR_PAD_LEFT) . '.xml');
     }
 
     /** PDF de un documento propio: valida el plan, el estado y el formato. Devuelve array('pdf' => contenido, 'nombre' => archivo). */

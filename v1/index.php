@@ -18,6 +18,7 @@
  *   GET  /v1/documentos[?tipo=&estado=&serie=&limit=&offset=]
  *   GET|POST /v1/webhooks, DELETE /v1/webhooks/{id}, POST /v1/webhooks/{id}/probar, GET /v1/webhooks/{id}/entregas, POST .../entregas/{id}/reenviar
  *   GET  /v1/documentos/{id}
+ *   GET  /v1/documentos/{id}/xml, GET /v1/documentos/{id}/cdr   XML firmado y CDR de SUNAT (requieren la llave; nunca son publicos)
  *   GET  /v1/tipo-cambio[?fecha=AAAA-MM-DD&provisional=true]   tipo de cambio USD/PEN (compra y venta) de una fecha; tambien /tipo-cambio/{fecha}
  *   GET  /v1/tipo-cambio/rango?desde=&hasta=                   historial (maximo 366 dias)
  *   GET  /v1/tipo-cambio/convertir?monto=&de=USD&a=PEN[&tipo=venta&fecha=]
@@ -100,6 +101,8 @@ $permitidos = array(    '/me' => 'GET', '/uso' => 'GET', '/comprobantes' => 'POS
 );
 $esDetalle = preg_match('#^/documentos/(doc_[a-f0-9]{20})$#', $ruta, $m);
 $esPdf = preg_match('#^/documentos/(doc_[a-f0-9]{20})/pdf$#', $ruta, $mpdf);
+$esXml = preg_match('#^/documentos/(doc_[a-f0-9]{20})/xml$#', $ruta, $mxml);
+$esCdr = preg_match('#^/documentos/(doc_[a-f0-9]{20})/cdr$#', $ruta, $mcdr);
 $esTipoCambio = preg_match('#^/tipo-cambio(?:/(rango|convertir|\d{4}-\d{2}-\d{2}))?$#', $ruta, $mtc);
 $esBusqueda = preg_match('#^/comprobantes/(01|03|07|08|20|09)/([A-Za-z0-9]{4})/(\d{1,8})$#', $ruta, $mb);
 $rutasWebhook = array(
@@ -116,10 +119,10 @@ foreach ($rutasWebhook as $rw) {
         break;
     }
 }
-if (!$esDetalle && !$esPdf && !$esBusqueda && !$esTipoCambio && !$esWebhook && !isset($permitidos[$ruta])) {
+if (!$esDetalle && !$esPdf && !$esXml && !$esCdr && !$esBusqueda && !$esTipoCambio && !$esWebhook && !isset($permitidos[$ruta])) {
     Respuesta::error(404, 'ruta_no_encontrada', "No existe $metodo /v1$ruta");
 }
-$esperado = $esWebhook ? $esWebhook[1] : (($esDetalle || $esBusqueda || $esPdf || $esTipoCambio) ? 'GET' : $permitidos[$ruta]);
+$esperado = $esWebhook ? $esWebhook[1] : (($esDetalle || $esBusqueda || $esPdf || $esXml || $esCdr || $esTipoCambio) ? 'GET' : $permitidos[$ruta]);
 if (!in_array($metodo, explode('|', $esperado), true)) {
     $lista = str_replace('|', ', ', $esperado);
     Respuesta::error(405, 'metodo_no_permitido', "Use $lista en /v1$ruta", null, array('Allow' => $lista));
@@ -143,6 +146,32 @@ if ($esPdf) { // PDF de un documento (A4 o ticket), generado a pedido desde el X
     header('X-Request-Id: ' . Respuesta::id());
     header('Content-Length: ' . strlen($r['pdf']));
     echo $r['pdf'];
+    exit;
+}
+
+if ($esXml) { // XML firmado de un documento propio: nunca publico ni de nombre adivinable, solo con la llave de la empresa
+    $r = Documentos::xml($ctx, $mxml[1]);
+    http_response_code(200);
+    header('Content-Type: application/xml; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="' . $r['nombre'] . '"');
+    header('Cache-Control: private, no-store');
+    header('X-Content-Type-Options: nosniff');
+    header('X-Request-Id: ' . Respuesta::id());
+    header('Content-Length: ' . strlen($r['xml']));
+    echo $r['xml'];
+    exit;
+}
+
+if ($esCdr) { // CDR (constancia de recepcion de SUNAT) de un documento propio: mismo resguardo que el XML
+    $r = Documentos::cdr($ctx, $mcdr[1]);
+    http_response_code(200);
+    header('Content-Type: application/xml; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="' . $r['nombre'] . '"');
+    header('Cache-Control: private, no-store');
+    header('X-Content-Type-Options: nosniff');
+    header('X-Request-Id: ' . Respuesta::id());
+    header('Content-Length: ' . strlen($r['cdr']));
+    echo $r['cdr'];
     exit;
 }
 

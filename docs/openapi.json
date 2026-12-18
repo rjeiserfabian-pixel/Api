@@ -605,8 +605,8 @@
                                                 "ticket": null,
                                                 "hash": "DpL3Tb7gsOql6mMKZA61o3mQ7+Q=",
                                                 "archivos": {
-                                                    "xml": "https://tu-dominio.com/API_SUNAT/files/facturacion_electronica/FIRMA/20000000001-01-F001-94455099.xml",
-                                                    "cdr": "https://tu-dominio.com/API_SUNAT/files/facturacion_electronica/CDR/R-20000000001-01-F001-94455099.xml",
+                                                    "xml": "https://api.tu-dominio.com/v1/documentos/doc_0e7ded8531fd33aede36/xml",
+                                                    "cdr": "https://api.tu-dominio.com/v1/documentos/doc_0e7ded8531fd33aede36/cdr",
                                                     "pdf": "https://api.tu-dominio.com/v1/documentos/doc_0e7ded8531fd33aede36/pdf"
                                                 },
                                                 "creado": "2026-11-11 22:45:01",
@@ -693,8 +693,8 @@
                                         "ticket": null,
                                         "hash": "DpL3Tb7gsOql6mMKZA61o3mQ7+Q=",
                                         "archivos": {
-                                            "xml": "https://tu-dominio.com/API_SUNAT/files/facturacion_electronica/FIRMA/20000000001-01-F001-94455099.xml",
-                                            "cdr": "https://tu-dominio.com/API_SUNAT/files/facturacion_electronica/CDR/R-20000000001-01-F001-94455099.xml",
+                                            "xml": "https://api.tu-dominio.com/v1/documentos/doc_0e7ded8531fd33aede36/xml",
+                                            "cdr": "https://api.tu-dominio.com/v1/documentos/doc_0e7ded8531fd33aede36/cdr",
                                             "pdf": "https://api.tu-dominio.com/v1/documentos/doc_0e7ded8531fd33aede36/pdf"
                                         },
                                         "creado": "2026-11-11 22:45:01",
@@ -1444,8 +1444,8 @@
                                         "ticket": null,
                                         "hash": "DpL3Tb7gsOql6mMKZA61o3mQ7+Q=",
                                         "archivos": {
-                                            "xml": "https://tu-dominio.com/API_SUNAT/files/facturacion_electronica/FIRMA/20000000001-01-F001-94455099.xml",
-                                            "cdr": "https://tu-dominio.com/API_SUNAT/files/facturacion_electronica/CDR/R-20000000001-01-F001-94455099.xml",
+                                            "xml": "https://api.tu-dominio.com/v1/documentos/doc_0e7ded8531fd33aede36/xml",
+                                            "cdr": "https://api.tu-dominio.com/v1/documentos/doc_0e7ded8531fd33aede36/cdr",
                                             "pdf": "https://api.tu-dominio.com/v1/documentos/doc_0e7ded8531fd33aede36/pdf"
                                         },
                                         "creado": "2026-11-11 22:45:01",
@@ -1502,8 +1502,8 @@
                                         "ticket": null,
                                         "hash": "DpL3Tb7gsOql6mMKZA61o3mQ7+Q=",
                                         "archivos": {
-                                            "xml": "https://tu-dominio.com/API_SUNAT/files/facturacion_electronica/FIRMA/20000000001-01-F001-94455099.xml",
-                                            "cdr": "https://tu-dominio.com/API_SUNAT/files/facturacion_electronica/CDR/R-20000000001-01-F001-94455099.xml",
+                                            "xml": "https://api.tu-dominio.com/v1/documentos/doc_0e7ded8531fd33aede36/xml",
+                                            "cdr": "https://api.tu-dominio.com/v1/documentos/doc_0e7ded8531fd33aede36/cdr",
                                             "pdf": "https://api.tu-dominio.com/v1/documentos/doc_0e7ded8531fd33aede36/pdf"
                                         },
                                         "creado": "2026-11-11 22:45:01",
@@ -1699,7 +1699,7 @@
                                         "ticket": null,
                                         "hash": null,
                                         "archivos": {
-                                            "xml": "https://tu-dominio.com/API_SUNAT/files/facturacion_electronica/GUIA/FIRMA/20000000001-09-T001-00000001.xml"
+                                            "xml": "https://api.tu-dominio.com/v1/documentos/doc_a1b2c3d4e5f60718293a/xml"
                                         },
                                         "creado": "2026-11-11 23:10:00"
                                     },
@@ -1750,7 +1750,7 @@
                                         "ticket": null,
                                         "hash": null,
                                         "archivos": {
-                                            "xml": "https://tu-dominio.com/API_SUNAT/files/facturacion_electronica/GUIA/FIRMA/20000000001-09-T001-00000001.xml"
+                                            "xml": "https://api.tu-dominio.com/v1/documentos/doc_a1b2c3d4e5f60718293a/xml"
                                         },
                                         "creado": "2026-11-11 23:10:00"
                                     },
@@ -2101,8 +2101,8 @@
                                         "ticket": null,
                                         "hash": "DpL3Tb7gsOql6mMKZA61o3mQ7+Q=",
                                         "archivos": {
-                                            "xml": "https://tu-dominio.com/API_SUNAT/files/facturacion_electronica/FIRMA/20000000001-01-F001-94455099.xml",
-                                            "cdr": "https://tu-dominio.com/API_SUNAT/files/facturacion_electronica/CDR/R-20000000001-01-F001-94455099.xml",
+                                            "xml": "https://api.tu-dominio.com/v1/documentos/doc_0e7ded8531fd33aede36/xml",
+                                            "cdr": "https://api.tu-dominio.com/v1/documentos/doc_0e7ded8531fd33aede36/cdr",
                                             "pdf": "https://api.tu-dominio.com/v1/documentos/doc_0e7ded8531fd33aede36/pdf"
                                         },
                                         "creado": "2026-11-11 22:45:01",
@@ -2218,6 +2218,134 @@
                                     "error": {
                                         "code": "pdf_no_disponible",
                                         "message": "Solo hay PDF de facturas, boletas y notas de crédito/débito."
+                                    },
+                                    "request_id": "req_a8122150f2caeaa0"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/R429"
+                    }
+                }
+            }
+        },
+        "/documentos/{id}/xml": {
+            "get": {
+                "tags": [
+                    "Historial"
+                ],
+                "operationId": "documentoXml",
+                "summary": "XML firmado del documento",
+                "description": "Descarga el XML firmado que se envió a SUNAT. Nunca es un enlace público ni de nombre adivinable: exige la API key de la empresa dueña del documento.",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^doc_[a-f0-9]{20}$"
+                        },
+                        "example": "doc_0e7ded8531fd33aede36"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "El XML.",
+                        "content": {
+                            "application/xml": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/R401"
+                    },
+                    "404": {
+                        "description": "No hay XML disponible para este documento (`xml_no_disponible`), o el documento no existe o no es suyo.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "example": {
+                                    "ok": false,
+                                    "error": {
+                                        "code": "xml_no_disponible",
+                                        "message": "No hay XML disponible para este documento."
+                                    },
+                                    "request_id": "req_a8122150f2caeaa0"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/R429"
+                    }
+                }
+            }
+        },
+        "/documentos/{id}/cdr": {
+            "get": {
+                "tags": [
+                    "Historial"
+                ],
+                "operationId": "documentoCdr",
+                "summary": "CDR (constancia de SUNAT) del documento",
+                "description": "Descarga la Constancia de Recepción que devolvió SUNAT. Nunca es un enlace público ni de nombre adivinable: exige la API key de la empresa dueña del documento.",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^doc_[a-f0-9]{20}$"
+                        },
+                        "example": "doc_0e7ded8531fd33aede36"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "El CDR.",
+                        "content": {
+                            "application/xml": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/R401"
+                    },
+                    "404": {
+                        "description": "No hay CDR disponible para este documento (`cdr_no_disponible`), o el documento no existe o no es suyo.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "example": {
+                                    "ok": false,
+                                    "error": {
+                                        "code": "cdr_no_disponible",
+                                        "message": "No hay CDR disponible para este documento."
                                     },
                                     "request_id": "req_a8122150f2caeaa0"
                                 }
@@ -4306,12 +4434,12 @@
                 "properties": {
                     "xml": {
                         "type": "string",
-                        "description": "Enlace al XML firmado.",
+                        "description": "Dirección del XML firmado (`GET /documentos/{id}/xml`; requiere su API key). Nunca es un enlace público ni de nombre adivinable.",
                         "format": "uri"
                     },
                     "cdr": {
                         "type": "string",
-                        "description": "Enlace a la Constancia de Recepción (CDR) de SUNAT.",
+                        "description": "Dirección de la Constancia de Recepción de SUNAT (`GET /documentos/{id}/cdr`; requiere su API key). Nunca es un enlace público ni de nombre adivinable.",
                         "format": "uri"
                     },
                     "pdf": {

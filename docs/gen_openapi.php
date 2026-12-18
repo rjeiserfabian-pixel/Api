@@ -30,8 +30,8 @@ function err($ref) { return array('$ref' => '#/components/responses/' . $ref); }
 
 $docEj = array('id' => 'doc_0e7ded8531fd33aede36', 'tipo' => '01', 'serie' => 'F001', 'numero' => '94455099', 'entorno' => 'prueba', 'estado' => 'aceptado',
     'sunat' => array('codigo' => '0', 'descripcion' => 'La Factura numero F001-94455099, ha sido aceptada'), 'ticket' => null, 'hash' => 'DpL3Tb7gsOql6mMKZA61o3mQ7+Q=',
-    'archivos' => array('xml' => 'https://tu-dominio.com/API_SUNAT/files/facturacion_electronica/FIRMA/20000000001-01-F001-94455099.xml',
-        'cdr' => 'https://tu-dominio.com/API_SUNAT/files/facturacion_electronica/CDR/R-20000000001-01-F001-94455099.xml',
+    'archivos' => array('xml' => 'https://api.tu-dominio.com/v1/documentos/doc_0e7ded8531fd33aede36/xml',
+        'cdr' => 'https://api.tu-dominio.com/v1/documentos/doc_0e7ded8531fd33aede36/cdr',
         'pdf' => 'https://api.tu-dominio.com/v1/documentos/doc_0e7ded8531fd33aede36/pdf'), 'creado' => '2026-11-11 22:45:01',
     'verificacion' => array('codigo' => '20000000001-01-F001-94455099-K7M2Q9XA4BHD', 'url' => 'https://www.tu-dominio.com/verificar/20000000001-01-F001-94455099-K7M2Q9XA4BHD',
         'qr' => 'https://api.tu-dominio.com/v1/verificar/20000000001-01-F001-94455099-K7M2Q9XA4BHD/qr'));
@@ -42,7 +42,7 @@ $pendienteEj = array('id' => 'doc_d62d20ffb272192ca6b0', 'tipo' => 'RC', 'serie'
     'hash' => null, 'archivos' => new stdClass(), 'creado' => '2026-11-11 22:45:21');
 $simuladoEj = array('id' => 'doc_a1b2c3d4e5f60718293a', 'tipo' => '09', 'serie' => 'T001', 'numero' => '00000001', 'entorno' => 'prueba', 'estado' => 'simulado',
     'sunat' => array('codigo' => 'NO_ENVIADO', 'descripcion' => 'Modo prueba: la guia se genero y firmo pero NO se envio a SUNAT, porque la API de guias no tiene entorno beta. Use una llave live para emitirla de verdad.'),
-    'ticket' => null, 'hash' => null, 'archivos' => array('xml' => 'https://tu-dominio.com/API_SUNAT/files/facturacion_electronica/GUIA/FIRMA/20000000001-09-T001-00000001.xml'), 'creado' => '2026-11-11 23:10:00');
+    'ticket' => null, 'hash' => null, 'archivos' => array('xml' => 'https://api.tu-dominio.com/v1/documentos/doc_a1b2c3d4e5f60718293a/xml'), 'creado' => '2026-11-11 23:10:00');
 
 function errEj($codigo, $msg, $det = null)
 {
@@ -84,7 +84,9 @@ $s = array();
 $s['Estado'] = array('type' => 'string', 'enum' => array('aceptado', 'rechazado', 'pendiente', 'simulado', 'reservado', 'procesando', 'error'),
     'description' => "- `aceptado`: SUNAT aceptó el documento (tiene CDR).\n- `rechazado`: SUNAT lo rechazó; `sunat.codigo` y `sunat.descripcion` explican el motivo. **El HTTP sigue siendo 201**: el rechazo es un resultado de negocio, no un error de la API. Corrija los datos y envíe de nuevo.\n- `pendiente`: SUNAT lo recibió y devolvió un `ticket`; consulte el resultado con `POST /tickets`.\n- `simulado`: solo con llave `test` en guías de remisión: se generó y firmó pero **no se envió** (SUNAT no tiene entorno de pruebas para guías).\n- `reservado`: número apartado con `POST /series/reservar` que todavía no se envió a SUNAT.\n- `procesando`: la API lo está enviando, o un intento anterior se interrumpió; reintente con la **misma** `Idempotency-Key`.\n- `error`: el envío falló antes de recibir respuesta de SUNAT (por ejemplo, SUNAT caído). **El número queda guardado**. Si el envío llegó con `Idempotency-Key`, **la API lo reintenta sola** (1 min, 5 min, 15 min, 1 h, 3 h, 6 h y 12 h) y avisa por webhook; también puede reintentarlo usted con la misma clave.");
 $s['Sunat'] = obj(array('codigo' => str('Código de SUNAT (`0` = aceptado) o un código interno.', array('nullable' => true, 'example' => '0')), 'descripcion' => str('Mensaje de SUNAT.', array('nullable' => true))));
-$s['Archivos'] = obj(array('xml' => str('Enlace al XML firmado.', array('format' => 'uri')), 'cdr' => str('Enlace a la Constancia de Recepción (CDR) de SUNAT.', array('format' => 'uri')), 'pdf' => str('Dirección del PDF (`GET /documentos/{id}/pdf`; requiere su API key). Solo en documentos aceptados de tipo 01, 03, 07 y 08. El PDF se genera a pedido.', array('format' => 'uri')),
+$s['Archivos'] = obj(array('xml' => str('Dirección del XML firmado (`GET /documentos/{id}/xml`; requiere su API key). Nunca es un enlace público ni de nombre adivinable.', array('format' => 'uri')),
+    'cdr' => str('Dirección de la Constancia de Recepción de SUNAT (`GET /documentos/{id}/cdr`; requiere su API key). Nunca es un enlace público ni de nombre adivinable.', array('format' => 'uri')),
+    'pdf' => str('Dirección del PDF (`GET /documentos/{id}/pdf`; requiere su API key). Solo en documentos aceptados de tipo 01, 03, 07 y 08. El PDF se genera a pedido.', array('format' => 'uri')),
     'xml_base_64' => str('Solo con `?incluir=archivos`: ZIP con el XML firmado, en base64.'), 'cdr_base_64' => str('Solo con `?incluir=archivos`: ZIP con el CDR, en base64.'),
     'pdf_base_64' => str('Solo en la respuesta de una emisión con `?incluir=pdf`: el PDF en base64 (si su plan lo incluye).')),
     array(), 'Los enlaces que aplican según el documento y su estado. Puede venir vacío (`{}`) si SUNAT lo rechazó o está pendiente.');
@@ -292,6 +294,22 @@ $paths['/documentos/{id}/pdf'] = array('get' => array('tags' => array('Historial
         '401' => err('R401'), '403' => err('R403'), '404' => err('R404'),
         '409' => resp('El documento no está aceptado por SUNAT (`documento_no_aceptado`): solo se genera PDF de documentos aceptados.', ref('Error'), errEj('documento_no_aceptado', 'El PDF solo se genera para documentos aceptados por SUNAT (estado actual: rechazado).')),
         '422' => resp('Formato inválido o tipo de documento sin PDF (`pdf_no_disponible`: solo 01, 03, 07 y 08).', ref('Error'), errEj('pdf_no_disponible', 'Solo hay PDF de facturas, boletas y notas de crédito/débito.')))));
+
+$paths['/documentos/{id}/xml'] = array('get' => array('tags' => array('Historial'), 'operationId' => 'documentoXml', 'summary' => 'XML firmado del documento',
+    'description' => 'Descarga el XML firmado que se envió a SUNAT. Nunca es un enlace público ni de nombre adivinable: exige la API key de la empresa dueña del documento.',
+    'security' => $seg,
+    'parameters' => array(array('name' => 'id', 'in' => 'path', 'required' => true, 'schema' => array('type' => 'string', 'pattern' => '^doc_[a-f0-9]{20}$'), 'example' => 'doc_0e7ded8531fd33aede36')),
+    'responses' => array('200' => array('description' => 'El XML.', 'content' => array('application/xml' => array('schema' => array('type' => 'string', 'format' => 'binary')))),
+        '401' => err('R401'),
+        '404' => resp('No hay XML disponible para este documento (`xml_no_disponible`), o el documento no existe o no es suyo.', ref('Error'), errEj('xml_no_disponible', 'No hay XML disponible para este documento.')))));
+
+$paths['/documentos/{id}/cdr'] = array('get' => array('tags' => array('Historial'), 'operationId' => 'documentoCdr', 'summary' => 'CDR (constancia de SUNAT) del documento',
+    'description' => 'Descarga la Constancia de Recepción que devolvió SUNAT. Nunca es un enlace público ni de nombre adivinable: exige la API key de la empresa dueña del documento.',
+    'security' => $seg,
+    'parameters' => array(array('name' => 'id', 'in' => 'path', 'required' => true, 'schema' => array('type' => 'string', 'pattern' => '^doc_[a-f0-9]{20}$'), 'example' => 'doc_0e7ded8531fd33aede36')),
+    'responses' => array('200' => array('description' => 'El CDR.', 'content' => array('application/xml' => array('schema' => array('type' => 'string', 'format' => 'binary')))),
+        '401' => err('R401'),
+        '404' => resp('No hay CDR disponible para este documento (`cdr_no_disponible`), o el documento no existe o no es suyo.', ref('Error'), errEj('cdr_no_disponible', 'No hay CDR disponible para este documento.')))));
 
 // ---------------- Series y numeracion ----------------
 $tiposSerie = array('01', '03', '07', '08', '20', '09');
