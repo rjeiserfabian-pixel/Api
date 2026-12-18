@@ -9,7 +9,7 @@ class Auditoria
         try {
             Db::ejecutar('INSERT INTO auditoria (empresa_id, usuario_id, accion, detalle, ip, creado) VALUES (?,?,?,?,?,?)',
                 array((int) $empresaId, $usuarioId ? (int) $usuarioId : null, substr($accion, 0, 40), substr((string) $detalle, 0, 300),
-                    isset($_SERVER['REMOTE_ADDR']) ? substr($_SERVER['REMOTE_ADDR'], 0, 45) : null, Db::ahora()));
+                    substr(ip_cliente(), 0, 45), Db::ahora()));
         } catch (Exception $e) {
             error_log('[portal] no se pudo registrar la actividad: ' . $e->getMessage());
         }

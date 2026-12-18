@@ -32,3 +32,20 @@ function api_env($clave, $defecto = null)
     $sistema = getenv($clave);
     return ($sistema !== false) ? $sistema : $defecto;
 }
+
+/**
+ * IP real del visitante. Detras de un proxy/balanceador confiable (Render: PORTAL_PROXY_CONFIABLE=1) la conexion
+ * siempre llega desde la red interna (p. ej. ::1), asi que se toma la primera direccion de X-Forwarded-For
+ * (la mas cercana al cliente, puesta por ese proxy); si no hay proxy confiable, se usa la conexion directa.
+ */
+function ip_cliente()
+{
+    $directa = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '0.0.0.0';
+    if (api_env('PORTAL_PROXY_CONFIABLE') === '1' && !empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        $primero = trim(explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'])[0]);
+        if (filter_var($primero, FILTER_VALIDATE_IP)) {
+            return $primero;
+        }
+    }
+    return $directa;
+}

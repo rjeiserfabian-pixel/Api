@@ -65,7 +65,7 @@ Sesion::iniciar();
 $metodo = $_SERVER['REQUEST_METHOD'];
 $path = parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH);
 $ruta = '/' . trim((string) substr($path, strlen(Sesion::base())), '/');
-$ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '0.0.0.0';
+$ip = ip_cliente();
 
 function ir($ruta)
 {
@@ -261,7 +261,7 @@ if (preg_match('#^/documentos/(doc_[a-f0-9]{20})$#', $ruta, $m) && $metodo === '
 
 // ---- llaves API
 if ($ruta === '/llaves' && $metodo === 'GET') {
-    pagina('llaves', array('titulo' => 'Llaves API', 'seccion' => 'llaves', 'esAdmin' => $esAdmin, 'maximo' => 10, 'apiUrl' => (api_env('API_BASE_URL') ? rtrim(api_env('API_BASE_URL'), '/') : 'http://localhost/' . basename($raiz)) . '/v1',
+    pagina('llaves', array('titulo' => 'Llaves API', 'seccion' => 'llaves', 'esAdmin' => $esAdmin, 'maximo' => 10, 'apiUrl' => Verificacion::urlApi(),
         'llaves' => Db::consultar('SELECT id, nombre, prefijo, entorno, activo, creado, ultimo_uso FROM api_keys WHERE empresa_id = ? ORDER BY id DESC', array($empresaId))));
 }
 if ($ruta === '/llaves/crear' && $metodo === 'POST') {

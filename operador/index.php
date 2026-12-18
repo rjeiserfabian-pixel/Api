@@ -57,7 +57,7 @@ set_exception_handler(function ($e) {
 });
 
 // Lista blanca opcional de IP (p. ej. OPERADOR_IPS_PERMITIDAS=200.10.10.5,127.0.0.1). Fuera de ella el panel "no existe".
-$ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '0.0.0.0';
+$ip = ip_cliente();
 $permitidas = trim((string) api_env('OPERADOR_IPS_PERMITIDAS'));
 if ($permitidas !== '' && !in_array($ip, array_map('trim', explode(',', $permitidas)), true)) {
     http_response_code(404);

@@ -52,7 +52,7 @@ $marca = api_env('SITIO_NOMBRE') ? mb_substr((string) api_env('SITIO_NOMBRE'), 0
 $path = parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH);
 $ruta = '/' . trim((string) substr($path, strlen($base)), '/');
 $metodo = $_SERVER['REQUEST_METHOD'];
-$ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '0.0.0.0';
+$ip = ip_cliente();
 
 Db::asegurarEsquema();
 

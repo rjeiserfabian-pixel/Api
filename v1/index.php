@@ -64,7 +64,7 @@ if ($ruta === '/health') {
 if (preg_match('#^/verificar(?:/([A-Za-z0-9\-]{20,60}))?(/qr)?$#', $ruta, $mv) && (isset($mv[1]) || !isset($mv[2]))) {
     Db::asegurarEsquema();
     header('Access-Control-Allow-Origin: *'); // datos publicos y de solo lectura: se pueden consultar desde un navegador
-    $ipv = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '0.0.0.0';
+    $ipv = ip_cliente();
     $slug = isset($mv[1]) && $mv[1] !== '' ? $mv[1] : null;
     $esperadoV = $slug === null ? 'POST' : 'GET';
     if ($metodo !== $esperadoV) {
